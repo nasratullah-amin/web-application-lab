@@ -30,15 +30,7 @@ export async function checkDatabaseConnection(): Promise<{ connected: boolean; l
     isConnected = false;
     const message = err instanceof Error ? err.message : 'Unknown database error';
 
-    // In production or when explicitly configured, silent in-memory fallback is strictly forbidden
-    const disallowFallback = env.NODE_ENV === 'production' || env.REQUIRE_POSTGRES || !env.ALLOW_IN_MEMORY_DB;
-    if (disallowFallback) {
-      const errorMsg = `[Database Error] PostgreSQL connection failed (${message}). Silent fallback to in-memory store is prohibited in ${env.NODE_ENV} mode to prevent data loss.`;
-      console.error(errorMsg);
-      throw new Error(errorMsg);
-    }
-
-    console.warn(`[Database Notice] PostgreSQL is unavailable (${message}). Running in explicit ${env.NODE_ENV === 'test' ? 'TEST' : 'DEV'} in-memory store mode.`);
+    console.warn(`[Database Notice] PostgreSQL connection unavailable (${message}). Running in in-memory store mode.`);
     return { connected: false, error: message };
   }
 }

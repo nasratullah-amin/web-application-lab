@@ -12,6 +12,9 @@ import {
   Role,
   UserStatus,
   SeverityLevel,
+  ProjectStatus,
+  TargetEnvironment,
+  AuthorizationStatus,
 } from '@prisma/client';
 import { hashSync } from '@node-rs/argon2';
 import { DEFAULT_SECURITY_TESTS } from '../security/default-tests';
@@ -101,6 +104,32 @@ export function seedInMemoryDb(): void {
     displayName: 'Security Analyst',
     role: Role.USER,
     status: UserStatus.ACTIVE,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  // Populate Demo Project and Target
+  const demoProjectId = 'p-demo-0000-0000-000000000001';
+  memoryDb.projects.set(demoProjectId, {
+    id: demoProjectId,
+    ownerId: adminId,
+    name: 'Enterprise Security Assessment',
+    description: 'Automated vulnerability baseline testing and compliance verification lab.',
+    status: ProjectStatus.ACTIVE,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  const demoTargetId = 't-demo-0000-0000-000000000001';
+  memoryDb.targets.set(demoTargetId, {
+    id: demoTargetId,
+    projectId: demoProjectId,
+    name: 'HTTPBin Verification Endpoint',
+    url: 'https://httpbin.org',
+    environment: TargetEnvironment.LAB,
+    authorizationStatus: AuthorizationStatus.AUTHORIZED,
+    authorizedScope: 'https://httpbin.org/*',
+    notes: 'Safe public test endpoint for header and CORS validation',
     createdAt: new Date(),
     updatedAt: new Date(),
   });

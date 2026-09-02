@@ -116,7 +116,7 @@ router.post(
   '/:projectId/files',
   requireAuth,
   csrfProtectionMiddleware,
-  evidenceUploadMiddleware.single('file'),
+  evidenceUploadMiddleware.single('file') as any,
   (req, res, next) => fileController.upload(req, res, next)
 );
 

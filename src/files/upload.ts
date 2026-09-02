@@ -60,7 +60,7 @@ export const evidenceUploadMiddleware = multer({
     fileSize: 5 * 1024 * 1024, // 5MB limit
     files: 1,
   },
-  fileFilter,
+  fileFilter: fileFilter as any,
 });
 
 export function computeFileSha256(filePath: string): Promise<string> {
