@@ -1,0 +1,282 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  RESEARCHER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum TargetEnvironment {
+  LAB
+  STAGING
+  PRODUCTION
+  INTERNAL
+}
+
+enum AuthorizationStatus {
+  PENDING
+  AUTHORIZED
+  REVOKED
+}
+
+enum SeverityLevel {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ConfidenceLevel {
+  CERTAIN
+  FIRM
+  TENTATIVE
+}
+
+enum TestRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum FindingStatus {
+  OPEN
+  CONFIRMED
+  FALSE_POSITIVE
+  REMEDIATED
+  ACCEPTED_RISK
+}
+
+enum ReportFormat {
+  JSON
+  MARKDOWN
+  HTML_SUMMARY
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  displayName  String
+  role         Role           @default(USER)
+  status       UserStatus     @default(ACTIVE)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  sessions     Session[]
+  projects     Project[]
+  testRuns     TestRun[]
+  findings     Finding[]
+  reports      SecurityReport[]
+  fileAssets   FileAsset[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Session {
+  id             String    @id
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  lastActivityAt DateTime  @default(now())
+  revoked        Boolean   @default(false)
+  ipAddress      String?
+  userAgent      String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  ownerId     String
+  owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  status      ProjectStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  targets     Target[]
+  testRuns    TestRun[]
+  findings    Finding[]
+  reports     SecurityReport[]
+  fileAssets  FileAsset[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model Target {
+  id                  String              @id @default(uuid())
+  projectId           String
+  project             Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name                String
+  url                 String
+  environment         TargetEnvironment   @default(LAB)
+  authorizationStatus AuthorizationStatus @default(PENDING)
+  authorizedScope     String?
+  notes               String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  testRuns            TestRun[]
+  findings            Finding[]
+
+  @@index([projectId])
+  @@index([authorizationStatus])
+}
+
+model SecurityTest {
+  id              String        @id
+  name            String
+  description     String
+  category        String
+  wstgId          String
+  defaultSeverity SeverityLevel @default(MEDIUM)
+  executionPolicy String
+  safeMetadata    Json?
+  enabled         Boolean       @default(true)
+
+  testRuns        TestRun[]
+
+  @@index([category])
+  @@index([wstgId])
+}
+
+model TestRun {
+  id             String        @id @default(uuid())
+  projectId      String
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  targetId       String
+  target         Target        @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  securityTestId String
+  securityTest   SecurityTest  @relation(fields: [securityTestId], references: [id])
+  initiatedById  String
+  initiatedBy    User          @relation(fields: [initiatedById], references: [id])
+  status         TestRunStatus @default(QUEUED)
+  resultSummary  String?
+  errorDetails   String?
+  executionLog   Json?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+
+  findings       Finding[]
+
+  @@index([projectId])
+  @@index([targetId])
+  @@index([status])
+}
+
+model Finding {
+  id           String          @id @default(uuid())
+  projectId    String
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  targetId     String
+  target       Target          @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  testRunId    String?
+  testRun      TestRun?        @relation(fields: [testRunId], references: [id], onDelete: SetNull)
+  title        String
+  description  String
+  severity     SeverityLevel
+  confidence   ConfidenceLevel @default(FIRM)
+  cvssScore    Float?
+  wstgId       String?
+  affectedUrl  String?
+  evidence     Json?
+  remediation  String?
+  references   String?
+  status       FindingStatus   @default(OPEN)
+  createdById  String
+  createdBy    User            @relation(fields: [createdById], references: [id])
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([projectId])
+  @@index([targetId])
+  @@index([severity])
+  @@index([status])
+}
+
+model SecurityReport {
+  id              String       @id @default(uuid())
+  projectId       String
+  project         Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title           String
+  summary         String
+  findingsSummary Json
+  methodology     String
+  format          ReportFormat @default(MARKDOWN)
+  createdById     String
+  createdBy       User         @relation(fields: [createdById], references: [id])
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([projectId])
+  @@index([createdById])
+}
+
+model AuditLog {
+  id           String       @id @default(uuid())
+  actorId      String?
+  actorEmail   String?
+  actorRole    String?
+  action       String
+  resourceType String
+  resourceId   String?
+  ipAddress    String?
+  userAgent    String?
+  outcome      AuditOutcome
+  metadata     Json?
+  timestamp    DateTime     @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([timestamp])
+  @@index([resourceType, resourceId])
+}
+
+model FileAsset {
+  id               String   @id @default(uuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedById     String
+  uploadedBy       User     @relation(fields: [uploadedById], references: [id])
+  originalFilename String
+  storageKey       String   @unique
+  mimeType         String
+  sizeBytes        Int
+  sha256Hash       String
+  createdAt        DateTime @default(now())
+
+  @@index([projectId])
+  @@index([uploadedById])
+}
