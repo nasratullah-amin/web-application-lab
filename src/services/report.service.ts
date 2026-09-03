@@ -5,6 +5,34 @@ import { projectService } from './project.service';
 import { auditRepository } from '../repositories/audit.repository';
 import { AuthenticatedUser, PaginatedResult } from '../types';
 
+export interface FormattedSecurityReport extends SecurityReport {
+  content?: string;
+  findingsCount: number;
+}
+
+export function formatReport(report: SecurityReport): FormattedSecurityReport {
+  let content: string | undefined = undefined;
+  let findingsCount = 0;
+
+  if (report.findingsSummary && typeof report.findingsSummary === 'object') {
+    const summary = report.findingsSummary as any;
+    if (typeof summary.compiledContent === 'string') {
+      content = summary.compiledContent;
+    }
+    if (summary.counts && typeof summary.counts.total === 'number') {
+      findingsCount = summary.counts.total;
+    } else if (typeof summary.totalFindings === 'number') {
+      findingsCount = summary.totalFindings;
+    }
+  }
+
+  return {
+    ...report,
+    content,
+    findingsCount,
+  };
+}
+
 export class ReportService {
   async generateReport(
     user: AuthenticatedUser,
@@ -12,7 +40,7 @@ export class ReportService {
     title: string,
     methodology: string,
     format: ReportFormat = ReportFormat.MARKDOWN
-  ): Promise<SecurityReport> {
+  ): Promise<FormattedSecurityReport> {
     const project = await projectService.getProject(user, projectId);
     const { findings } = await findingRepository.listByProject(projectId, undefined, 1, 1000);
 
@@ -66,10 +94,10 @@ export class ReportService {
       metadata: { format, findingsCount: counts.total },
     });
 
-    return report;
+    return formatReport(report);
   }
 
-  async getReport(user: AuthenticatedUser, reportId: string): Promise<SecurityReport> {
+  async getReport(user: AuthenticatedUser, reportId: string): Promise<FormattedSecurityReport> {
     const report = await reportRepository.findById(reportId);
     if (!report) {
       throw new Error('REPORT_NOT_FOUND');
@@ -77,7 +105,7 @@ export class ReportService {
 
     // Verify project access
     await projectService.getProject(user, report.projectId);
-    return report;
+    return formatReport(report);
   }
 
   async listReports(
@@ -85,13 +113,13 @@ export class ReportService {
     projectId: string,
     page = 1,
     limit = 25
-  ): Promise<PaginatedResult<SecurityReport>> {
+  ): Promise<PaginatedResult<FormattedSecurityReport>> {
     await projectService.getProject(user, projectId);
 
     const result = await reportRepository.listByProject(projectId, page, limit);
 
     return {
-      data: result.reports,
+      data: result.reports.map(formatReport),
       pagination: {
         total: result.total,
         page,

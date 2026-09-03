@@ -59,39 +59,39 @@ export function getSeverityClasses(severity: SeverityLevel): {
   switch (severity) {
     case 'CRITICAL':
       return {
-        bg: 'bg-red-950/40 dark:bg-red-950/60',
-        text: 'text-red-600 dark:text-red-400',
-        border: 'border-red-600/40 dark:border-red-500/50',
-        dot: 'bg-red-600',
+        bg: 'bg-rose-50 dark:bg-rose-950/40',
+        text: 'text-rose-700 dark:text-rose-400',
+        border: 'border-rose-200 dark:border-rose-900/60',
+        dot: 'bg-rose-600 dark:bg-rose-500',
       };
     case 'HIGH':
       return {
-        bg: 'bg-orange-950/40 dark:bg-orange-950/60',
-        text: 'text-orange-600 dark:text-orange-400',
-        border: 'border-orange-600/40 dark:border-orange-500/50',
-        dot: 'bg-orange-500',
+        bg: 'bg-orange-50 dark:bg-orange-950/40',
+        text: 'text-orange-700 dark:text-orange-400',
+        border: 'border-orange-200 dark:border-orange-900/60',
+        dot: 'bg-orange-500 dark:bg-orange-400',
       };
     case 'MEDIUM':
       return {
-        bg: 'bg-amber-950/40 dark:bg-amber-950/60',
-        text: 'text-amber-600 dark:text-amber-400',
-        border: 'border-amber-600/40 dark:border-amber-500/50',
-        dot: 'bg-amber-500',
+        bg: 'bg-amber-50 dark:bg-amber-950/40',
+        text: 'text-amber-700 dark:text-amber-400',
+        border: 'border-amber-200 dark:border-amber-900/60',
+        dot: 'bg-amber-500 dark:bg-amber-400',
       };
     case 'LOW':
       return {
-        bg: 'bg-blue-950/40 dark:bg-blue-950/60',
-        text: 'text-blue-600 dark:text-blue-400',
-        border: 'border-blue-600/40 dark:border-blue-500/50',
-        dot: 'bg-blue-500',
+        bg: 'bg-blue-50 dark:bg-blue-950/40',
+        text: 'text-blue-700 dark:text-blue-400',
+        border: 'border-blue-200 dark:border-blue-900/60',
+        dot: 'bg-blue-500 dark:bg-blue-400',
       };
     case 'INFORMATIONAL':
     default:
       return {
-        bg: 'bg-slate-800/30 dark:bg-slate-800/60',
-        text: 'text-slate-600 dark:text-slate-400',
-        border: 'border-slate-600/30 dark:border-slate-700/50',
-        dot: 'bg-slate-400',
+        bg: 'bg-slate-100 dark:bg-slate-800/60',
+        text: 'text-slate-700 dark:text-slate-300',
+        border: 'border-slate-200 dark:border-slate-700/60',
+        dot: 'bg-slate-400 dark:bg-slate-500',
       };
   }
 }
@@ -105,23 +105,23 @@ export function getAuthorizationClasses(status: AuthorizationStatus): {
   switch (status) {
     case 'AUTHORIZED':
       return {
-        bg: 'bg-emerald-950/40 dark:bg-emerald-950/60',
-        text: 'text-emerald-600 dark:text-emerald-400',
-        border: 'border-emerald-600/40 dark:border-emerald-500/50',
+        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+        text: 'text-emerald-700 dark:text-emerald-400',
+        border: 'border-emerald-200 dark:border-emerald-900/60',
         label: 'Authorized',
       };
     case 'PENDING':
       return {
-        bg: 'bg-amber-950/40 dark:bg-amber-950/60',
-        text: 'text-amber-600 dark:text-amber-400',
-        border: 'border-amber-600/40 dark:border-amber-500/50',
+        bg: 'bg-amber-50 dark:bg-amber-950/40',
+        text: 'text-amber-700 dark:text-amber-400',
+        border: 'border-amber-200 dark:border-amber-900/60',
         label: 'Authorization Pending',
       };
     case 'REVOKED':
       return {
-        bg: 'bg-red-950/40 dark:bg-red-950/60',
-        text: 'text-red-600 dark:text-red-400',
-        border: 'border-red-600/40 dark:border-red-500/50',
+        bg: 'bg-rose-50 dark:bg-rose-950/40',
+        text: 'text-rose-700 dark:text-rose-400',
+        border: 'border-rose-200 dark:border-rose-900/60',
         label: 'Revoked',
       };
   }
@@ -135,48 +135,48 @@ export function getStatusClasses(status: FindingStatus | TestRunStatus | AuditOu
   switch (status) {
     case 'ACTIVE':
     case 'OPEN':
-    case 'RUNNING':
       return {
-        bg: 'bg-sky-950/40 dark:bg-sky-950/60',
-        text: 'text-sky-600 dark:text-sky-400',
-        border: 'border-sky-600/40 dark:border-sky-500/50',
+        bg: 'bg-sky-50 dark:bg-sky-950/40',
+        text: 'text-sky-700 dark:text-sky-400',
+        border: 'border-sky-200 dark:border-sky-900/60',
+      };
+    case 'RUNNING':
+    case 'IN_PROGRESS':
+    case 'QUEUED':
+      return {
+        bg: 'bg-indigo-50 dark:bg-indigo-950/40',
+        text: 'text-indigo-700 dark:text-indigo-400',
+        border: 'border-indigo-200 dark:border-indigo-900/60',
       };
     case 'ARCHIVED':
       return {
-        bg: 'bg-slate-800/30 dark:bg-slate-800/60',
-        text: 'text-slate-500 dark:text-slate-400',
-        border: 'border-slate-600/30 dark:border-slate-700/50',
+        bg: 'bg-slate-100 dark:bg-slate-800/60',
+        text: 'text-slate-600 dark:text-slate-400',
+        border: 'border-slate-200 dark:border-slate-700/60',
       };
     case 'CONFIRMED':
     case 'COMPLETED':
     case 'SUCCESS':
     case 'RESOLVED':
       return {
-        bg: 'bg-emerald-950/40 dark:bg-emerald-950/60',
-        text: 'text-emerald-600 dark:text-emerald-400',
-        border: 'border-emerald-600/40 dark:border-emerald-500/50',
+        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+        text: 'text-emerald-700 dark:text-emerald-400',
+        border: 'border-emerald-200 dark:border-emerald-900/60',
       };
     case 'FAILED':
     case 'DENIED':
     case 'BLOCKED':
       return {
-        bg: 'bg-rose-950/40 dark:bg-rose-950/60',
-        text: 'text-rose-600 dark:text-rose-400',
-        border: 'border-rose-600/40 dark:border-rose-500/50',
-      };
-    case 'IN_PROGRESS':
-    case 'QUEUED':
-      return {
-        bg: 'bg-purple-950/40 dark:bg-purple-950/60',
-        text: 'text-purple-600 dark:text-purple-400',
-        border: 'border-purple-600/40 dark:border-purple-500/50',
+        bg: 'bg-rose-50 dark:bg-rose-950/40',
+        text: 'text-rose-700 dark:text-rose-400',
+        border: 'border-rose-200 dark:border-rose-900/60',
       };
     case 'FALSE_POSITIVE':
     default:
       return {
-        bg: 'bg-slate-800/30 dark:bg-slate-800/60',
-        text: 'text-slate-600 dark:text-slate-400',
-        border: 'border-slate-600/30 dark:border-slate-700/50',
+        bg: 'bg-slate-100 dark:bg-slate-800/60',
+        text: 'text-slate-700 dark:text-slate-300',
+        border: 'border-slate-200 dark:border-slate-700/60',
       };
   }
 }
@@ -189,22 +189,22 @@ export function getRoleBadgeClasses(role: UserRole | string): {
   switch (role) {
     case 'ADMIN':
       return {
-        bg: 'bg-violet-950/40 dark:bg-violet-950/60',
-        text: 'text-violet-600 dark:text-violet-400',
-        border: 'border-violet-600/40 dark:border-violet-500/50',
+        bg: 'bg-purple-50 dark:bg-purple-950/40',
+        text: 'text-purple-700 dark:text-purple-400',
+        border: 'border-purple-200 dark:border-purple-900/60',
       };
     case 'RESEARCHER':
       return {
-        bg: 'bg-cyan-950/40 dark:bg-cyan-950/60',
-        text: 'text-cyan-600 dark:text-cyan-400',
-        border: 'border-cyan-600/40 dark:border-cyan-500/50',
+        bg: 'bg-blue-50 dark:bg-blue-950/40',
+        text: 'text-blue-700 dark:text-blue-400',
+        border: 'border-blue-200 dark:border-blue-900/60',
       };
     case 'ANALYST':
     default:
       return {
-        bg: 'bg-slate-800/30 dark:bg-slate-800/60',
-        text: 'text-slate-600 dark:text-slate-400',
-        border: 'border-slate-600/30 dark:border-slate-700/50',
+        bg: 'bg-slate-100 dark:bg-slate-800/60',
+        text: 'text-slate-700 dark:text-slate-300',
+        border: 'border-slate-200 dark:border-slate-700/60',
       };
   }
 }

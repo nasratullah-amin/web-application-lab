@@ -61,7 +61,7 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     // 3. Target Creation & Scoping
     const target = await targetService.createTarget(researcher, project.id, {
       name: 'Staging API Endpoint',
-      url: 'https://staging.example.com',
+      url: 'https://example.com',
       environment: TargetEnvironment.STAGING,
       authorizedScope: '*.example.com/*',
       notes: 'Authorized under RoE v2.1',

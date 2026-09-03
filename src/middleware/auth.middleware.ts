@@ -19,6 +19,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       rawToken = authHeader.slice(7).trim();
+    } else if (req.query?.token && typeof req.query.token === 'string') {
+      rawToken = req.query.token.trim();
     }
   }
 

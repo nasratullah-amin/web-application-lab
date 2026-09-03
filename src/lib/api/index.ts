@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { apiRequest, getSessionToken } from './client';
 import {
   User,
   Project,
@@ -258,6 +258,11 @@ export const api = {
       apiRequest<{ success: boolean; message: string }>(`/api/files/${id}`, {
         method: 'DELETE',
       }),
-    downloadUrl: (fileId: string) => `/api/files/${fileId}/download`,
+    downloadUrl: (fileId: string) => {
+      const token = getSessionToken();
+      return token
+        ? `/api/files/${fileId}/download?token=${encodeURIComponent(token)}`
+        : `/api/files/${fileId}/download`;
+    },
   },
 };

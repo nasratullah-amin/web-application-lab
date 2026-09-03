@@ -144,23 +144,23 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
+      {/* Header Bar & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Security Operations Dashboard
+              Security Operations Console
             </h1>
-            <span className="px-2 py-0.5 text-xs font-mono rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span className="px-2 py-0.5 text-xs font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
               {activeProject?.name || 'All Projects'}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Real-time vulnerability telemetry, authorization scopes, and test execution results.
+            Real-time vulnerability telemetry, authorized target surface, and automated WSTG execution logs.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -168,26 +168,85 @@ export function DashboardPage() {
             loading={refreshing}
             icon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh Data
+            Sync Telemetry
           </Button>
           <Button
             variant="primary"
             size="sm"
-            onClick={() => navigate('/security-tests')}
+            onClick={() => navigate('/test-runner')}
             icon={<Play className="w-3.5 h-3.5" />}
           >
-            Run Security Test
+            Launch Test
           </Button>
+        </div>
+      </div>
+
+      {/* Scope & Security Posture Banner */}
+      <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded bg-blue-600/10 dark:bg-blue-900/30 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+              <Shield className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  {activeProject ? activeProject.name : 'No Project Selected'}
+                </span>
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                  SSRF Guard: Active
+                </span>
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                  RFC 2606 Enforced
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+                {activeProject?.description ||
+                  'Security assessment boundary covering authorized endpoints, cryptographic verification, and non-destructive automated probing.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Nav Shortcuts */}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/targets')}
+              className="text-xs py-1 px-2"
+              icon={<Crosshair className="w-3 h-3 text-slate-400" />}
+            >
+              Targets ({totalTargets})
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/findings')}
+              className="text-xs py-1 px-2"
+              icon={<Bug className="w-3 h-3 text-slate-400" />}
+            >
+              Findings ({totalFindings})
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/reports')}
+              className="text-xs py-1 px-2"
+              icon={<FileText className="w-3 h-3 text-slate-400" />}
+            >
+              Reports
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Ephemeral in-memory database notification banner if applicable */}
       {systemHealth?.database?.mode === 'in_memory_ephemeral' && (
-        <div className="flex items-center gap-2.5 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
           <span>
-            <strong>Laboratory Ephemeral Storage:</strong> Running with in-memory persistence.
-            Changes will remain active during this session.
+            <strong>Laboratory Session Storage:</strong> Running with in-memory persistence.
+            Test data will remain active during this session.
           </span>
         </div>
       )}
@@ -197,7 +256,7 @@ export function DashboardPage() {
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Total Targets
               </span>
               <Crosshair className="w-4 h-4 text-blue-500" />
@@ -210,18 +269,19 @@ export function DashboardPage() {
                 {authorizedTargets} Authorized
               </span>
             </div>
-            {pendingTargets > 0 && (
-              <span className="text-[11px] text-amber-600 dark:text-amber-400 block mt-1">
-                {pendingTargets} pending authorization
-              </span>
-            )}
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
+              <span>{pendingTargets} Pending Review</span>
+              <Link to="/targets" className="text-blue-600 dark:text-blue-400 hover:underline">
+                Manage
+              </Link>
+            </div>
           </CardBody>
         </Card>
 
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Total Findings
               </span>
               <Bug className="w-4 h-4 text-rose-500" />
@@ -231,19 +291,22 @@ export function DashboardPage() {
                 {totalFindings}
               </span>
               <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
-                {severityCounts.CRITICAL + severityCounts.HIGH} High/Crit
+                {severityCounts.CRITICAL + severityCounts.HIGH} High / Crit
               </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-1">
-              Active security findings
-            </span>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
+              <span>{severityCounts.MEDIUM} Medium • {severityCounts.LOW} Low</span>
+              <Link to="/findings" className="text-blue-600 dark:text-blue-400 hover:underline">
+                Triage
+              </Link>
+            </div>
           </CardBody>
         </Card>
 
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Executed Runs
               </span>
               <PlayCircle className="w-4 h-4 text-emerald-500" />
@@ -256,31 +319,31 @@ export function DashboardPage() {
                 {runStatusCounts.COMPLETED} Succeeded
               </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-1">
-              Across WSTG test suites
-            </span>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
+              <span>{runStatusCounts.FAILED} Failed</span>
+              <Link to="/test-runs" className="text-blue-600 dark:text-blue-400 hover:underline">
+                History
+              </Link>
+            </div>
           </CardBody>
         </Card>
 
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Authorization State
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Authorization Posture
               </span>
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                {authorizedTargets > 0 ? 'Active' : 'Unset'}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                SSRF Guard Enabled
+                {authorizedTargets > 0 ? 'Compliant' : 'Unconfigured'}
               </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-1">
-              Strict execution boundaries
-            </span>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {authorizedTargets > 0 ? 'Targets confirmed with authorization' : 'Authorize targets before scanning'}
+            </div>
           </CardBody>
         </Card>
       </div>
@@ -388,6 +451,74 @@ export function DashboardPage() {
           </CardBody>
         </Card>
       </div>
+
+      {/* Critical & High Vulnerabilities Triage Queue */}
+      <Card>
+        <CardHeader
+          title="Active Vulnerability Triage Queue"
+          description="High-priority and critical security findings requiring remediation"
+          action={
+            <Link
+              to="/findings"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium"
+            >
+              View All Findings ({totalFindings})
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          }
+        />
+        <CardBody className="p-0">
+          {findings.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+              No security findings recorded for this project scope.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-slate-850/80 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th className="px-4 py-2.5">Severity</th>
+                    <th className="px-4 py-2.5">Vulnerability</th>
+                    <th className="px-4 py-2.5">Target Endpoint</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {findings.slice(0, 5).map((f) => (
+                    <tr
+                      key={f.id}
+                      onClick={() => navigate(`/findings/${f.id}`)}
+                      className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <SeverityBadge severity={f.severity} />
+                      </td>
+                      <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                        <div>{f.title}</div>
+                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          {f.wstgId} {f.cvssScore ? `• CVSS ${f.cvssScore}` : ''}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                        {f.affectedUrl}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <StatusBadge status={f.status} />
+                      </td>
+                      <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                        <span className="text-blue-600 dark:text-blue-400 font-medium inline-flex items-center gap-1">
+                          Investigate <ArrowRight className="w-3 h-3" />
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardBody>
+      </Card>
 
       {/* Recent Test Runs & Quick Actions */}
       <Card>
