@@ -101,10 +101,32 @@ export async function seed() {
   await prisma.$disconnect();
 }
 
-// Only execute when run directly from CLI
-const currentFilePath = fileURLToPath(import.meta.url);
-if (process.argv[1] === currentFilePath || process.argv[1]?.endsWith('seed.ts')) {
-  seed().catch((error) => {
-    console.error('[Seed Error]:', error);
-  });
+// Only execute when run directly from CLI (safe across ESM, tsx, and CJS environments)
+function checkIsDirectCliRun(): boolean {
+  if (typeof process === 'undefined' || !process.argv || !process.argv[1]) {
+    return false;
+  }
+  const scriptArg = process.argv[1];
+  if (scriptArg.endsWith('seed.ts') || scriptArg.endsWith('seed.js')) {
+    return true;
+  }
+  try {
+    if (typeof import.meta !== 'undefined' && import.meta && import.meta.url) {
+      return scriptArg === fileURLToPath(import.meta.url);
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+if (checkIsDirectCliRun()) {
+  seed()
+    .then(() => {
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('[Seed Error]:', error);
+      process.exit(1);
+    });
 }

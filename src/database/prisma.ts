@@ -1,8 +1,5 @@
-import fs from 'fs';
-import path from 'path';
 import { PrismaClient } from '@prisma/client';
 import { env } from '../config/env';
-import { seed } from '../../prisma/seed';
 
 let prismaInstance: PrismaClient | null = null;
 let isConnected = false;
@@ -41,34 +38,6 @@ export function getPrismaClient(): PrismaClient {
   return prismaInstance!;
 }
 
-async function initializeSchemaAndSeed(client: PrismaClient): Promise<void> {
-  try {
-    // Check if tables exist
-    let tablesExist = false;
-    try {
-      await client.$queryRawUnsafe('SELECT 1 FROM "User" LIMIT 1');
-      tablesExist = true;
-    } catch {
-      tablesExist = false;
-    }
-
-    if (!tablesExist) {
-      console.log('[Database] Tables not detected. Executing initial schema migration...');
-      const migrationFile = path.join(process.cwd(), 'prisma/migrations/20260902000000_init/migration.sql');
-      if (fs.existsSync(migrationFile)) {
-        const sql = fs.readFileSync(migrationFile, 'utf-8');
-        await client.$executeRawUnsafe(sql);
-        console.log('[Database] Schema migration executed successfully.');
-      }
-    }
-
-    // Ensure standard security tests and seed users exist in PostgreSQL
-    await seed();
-  } catch (err) {
-    console.warn('[Database Notice] Auto-migration/seed deferred:', err instanceof Error ? err.message : err);
-  }
-}
-
 export async function checkDatabaseConnection(): Promise<{ connected: boolean; latencyMs?: number; error?: string }> {
   const start = Date.now();
   try {
@@ -81,15 +50,15 @@ export async function checkDatabaseConnection(): Promise<{ connected: boolean; l
     isConnected = true;
     console.log('[Database] PostgreSQL connection established successfully.');
 
-    // Asynchronously or sequentially ensure tables and seeds exist
-    await initializeSchemaAndSeed(client);
-
     return { connected: true, latencyMs: Date.now() - start };
   } catch (err) {
     isConnected = false;
     const message = err instanceof Error ? err.message : 'Unknown database error';
 
     console.warn(`[Database Notice] PostgreSQL connection unavailable (${message}). Running in in-memory store mode.`);
+    if (env.REQUIRE_POSTGRES) {
+      throw new Error(`[Database Error] REQUIRE_POSTGRES is set but PostgreSQL connection failed: ${message}`);
+    }
     return { connected: false, error: message };
   }
 }

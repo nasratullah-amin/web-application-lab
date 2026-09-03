@@ -48,7 +48,7 @@ async function startServer() {
   await connectDatabase();
 
   const app = await createApp();
-  const PORT = env.PORT || Number(process.env.PORT) || 3000;
+  const PORT = Number(process.env.PORT) || env.PORT || 3000;
 
   // Vite middleware in dev, static files in production
   if (process.env.NODE_ENV !== 'production') {
@@ -59,6 +59,13 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    // Prevent direct access to server bundles and sourcemaps
+    app.use((req, res, next) => {
+      if (req.path === '/server.cjs' || req.path === '/server.cjs.map') {
+        return res.status(404).end();
+      }
+      next();
+    });
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
