@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { Shield, Lock, Mail, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
@@ -16,11 +16,10 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // If already logged in, redirect
+  // If already logged in, redirect declaratively
   if (currentUser) {
     const from = (location.state as any)?.from?.pathname || '/dashboard';
-    navigate(from, { replace: true });
-    return null;
+    return <Navigate to={from} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -143,21 +142,21 @@ export function LoginPage() {
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => fillTestCredentials('admin@lab.internal', 'SuperSecureAdminPass123!')}
+                onClick={() => fillTestCredentials('admin@lab.internal', 'AdminSecurePass123!')}
                 className="px-2 py-1 text-[11px] bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded text-slate-300 text-center font-mono hover:text-white transition-colors"
               >
                 Admin
               </button>
               <button
                 type="button"
-                onClick={() => fillTestCredentials('researcher@lab.internal', 'ResearchTokenPass456!')}
+                onClick={() => fillTestCredentials('researcher@lab.internal', 'ResearcherPass123!')}
                 className="px-2 py-1 text-[11px] bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded text-slate-300 text-center font-mono hover:text-white transition-colors"
               >
                 Researcher
               </button>
               <button
                 type="button"
-                onClick={() => fillTestCredentials('analyst@lab.internal', 'SecurityAnalystPass789!')}
+                onClick={() => fillTestCredentials('analyst@lab.internal', 'AnalystPass123!')}
                 className="px-2 py-1 text-[11px] bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded text-slate-300 text-center font-mono hover:text-white transition-colors"
               >
                 Analyst

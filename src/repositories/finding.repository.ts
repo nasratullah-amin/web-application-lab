@@ -147,6 +147,20 @@ export class FindingRepository {
     memoryDb.findings.set(id, updated);
     return updated;
   }
+
+  async delete(id: string): Promise<boolean> {
+    if (isDatabaseConnected()) {
+      try {
+        await getPrismaClient().finding.delete({
+          where: { id },
+        });
+        return true;
+      } catch {
+        // Fallback
+      }
+    }
+    return memoryDb.findings.delete(id);
+  }
 }
 
 export const findingRepository = new FindingRepository();

@@ -24,12 +24,12 @@ export const api = {
   auth: {
     me: () => apiRequest<{ user: User; csrfToken: string }>('/api/auth/me'),
     login: (email: string, password: string) =>
-      apiRequest<{ user: User; csrfToken: string }>('/api/auth/login', {
+      apiRequest<{ user: User; csrfToken: string; sessionToken?: string }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
     register: (email: string, password: string, displayName: string) =>
-      apiRequest<{ user: User; csrfToken: string }>('/api/auth/register', {
+      apiRequest<{ user: User; csrfToken: string; sessionToken?: string }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({ email, password, displayName }),
       }),
@@ -41,6 +41,11 @@ export const api = {
       apiRequest<{ success: boolean; message: string }>('/api/auth/change-password', {
         method: 'POST',
         body: JSON.stringify({ currentPassword, newPassword }),
+      }),
+    updateProfile: (displayName: string) =>
+      apiRequest<{ user: User; message: string }>('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ displayName }),
       }),
   },
 
@@ -96,6 +101,20 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify(data),
       }),
+    update: (
+      targetId: string,
+      data: {
+        name?: string;
+        url?: string;
+        environment?: TargetEnvironment;
+        authorizedScope?: string;
+        notes?: string;
+      }
+    ) =>
+      apiRequest<{ target: Target }>(`/api/targets/${targetId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
     delete: (targetId: string) =>
       apiRequest<{ success: boolean; message: string }>(`/api/targets/${targetId}`, {
         method: 'DELETE',
@@ -142,11 +161,56 @@ export const api = {
       const q = params.toString() ? `?${params.toString()}` : '';
       return apiRequest<PaginatedResponse<Finding>>(`/api/projects/${projectId}/findings${q}`);
     },
+    create: (
+      projectId: string,
+      data: {
+        targetId: string;
+        title: string;
+        description: string;
+        severity: SeverityLevel;
+        confidence?: string;
+        cvssScore?: number;
+        wstgId?: string;
+        affectedUrl?: string;
+        remediation?: string;
+        references?: string;
+        status?: FindingStatus;
+        evidence?: any;
+      }
+    ) =>
+      apiRequest<{ finding: Finding }>(`/api/projects/${projectId}/findings`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     get: (id: string) => apiRequest<{ finding: Finding }>(`/api/findings/${id}`),
+    update: (
+      id: string,
+      data: Partial<{
+        title: string;
+        description: string;
+        severity: SeverityLevel;
+        confidence: string;
+        cvssScore: number;
+        wstgId: string;
+        affectedUrl: string;
+        remediation: string;
+        references: string;
+        status: FindingStatus;
+        evidence: any;
+      }>
+    ) =>
+      apiRequest<{ finding: Finding }>(`/api/findings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
     updateStatus: (id: string, status: FindingStatus) =>
       apiRequest<{ finding: Finding }>(`/api/findings/${id}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ status }),
+      }),
+    delete: (id: string) =>
+      apiRequest<{ success: boolean; message: string }>(`/api/findings/${id}`, {
+        method: 'DELETE',
       }),
   },
 
@@ -168,6 +232,10 @@ export const api = {
         body: JSON.stringify(data),
       }),
     get: (id: string) => apiRequest<{ report: SecurityReport }>(`/api/reports/${id}`),
+    delete: (id: string) =>
+      apiRequest<{ success: boolean; message: string }>(`/api/reports/${id}`, {
+        method: 'DELETE',
+      }),
   },
 
   auditLogs: {
@@ -186,6 +254,10 @@ export const api = {
         body: formData,
       });
     },
+    delete: (id: string) =>
+      apiRequest<{ success: boolean; message: string }>(`/api/files/${id}`, {
+        method: 'DELETE',
+      }),
     downloadUrl: (fileId: string) => `/api/files/${fileId}/download`,
   },
 };

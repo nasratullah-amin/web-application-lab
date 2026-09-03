@@ -53,6 +53,19 @@ export class TargetController {
     }
   }
 
+  async update(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const target = await targetService.updateTarget(
+        req.user!,
+        req.params.id,
+        req.body
+      );
+      res.json({ target });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       await targetService.deleteTarget(req.user!, req.params.id);

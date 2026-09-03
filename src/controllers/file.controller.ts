@@ -50,6 +50,15 @@ export class FileController {
       next(err);
     }
   }
+
+  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await fileService.deleteAsset(req.user!, req.params.id);
+      res.json({ success: true, message: 'Evidence file deleted successfully' });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 export const fileController = new FileController();

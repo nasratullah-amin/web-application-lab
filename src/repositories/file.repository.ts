@@ -84,6 +84,20 @@ export class FileRepository {
       .filter((f) => f.projectId === projectId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
+
+  async delete(id: string): Promise<boolean> {
+    if (isDatabaseConnected()) {
+      try {
+        await getPrismaClient().fileAsset.delete({
+          where: { id },
+        });
+        return true;
+      } catch {
+        // Fallback
+      }
+    }
+    return memoryDb.fileAssets.delete(id);
+  }
 }
 
 export const fileRepository = new FileRepository();

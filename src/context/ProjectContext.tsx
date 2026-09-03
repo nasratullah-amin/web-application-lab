@@ -16,7 +16,7 @@ interface ProjectContextType {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectIdState] = useState<string | null>(() => {
     return localStorage.getItem('appsec_active_project_id');
@@ -47,8 +47,13 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem('appsec_active_project_id');
       }
       return list;
-    } catch (err) {
-      console.error('Failed to load projects:', err);
+    } catch (err: any) {
+      if (err?.code === 'UNAUTHENTICATED' || err?.code === 'UNAUTHORIZED' || err?.status === 401) {
+        setProjects([]);
+        setSelectedProjectIdState(null);
+        return [];
+      }
+      console.error('Failed to load projects:', err?.message || err);
       return [];
     } finally {
       setLoading(false);
@@ -56,13 +61,13 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   }, [currentUser]);
 
   useEffect(() => {
-    if (currentUser) {
+    if (!authLoading && currentUser) {
       refreshProjects();
-    } else {
+    } else if (!authLoading && !currentUser) {
       setProjects([]);
       setSelectedProjectIdState(null);
     }
-  }, [currentUser, refreshProjects]);
+  }, [authLoading, currentUser, refreshProjects]);
 
   const setSelectedProjectId = (id: string | null) => {
     setSelectedProjectIdState(id);

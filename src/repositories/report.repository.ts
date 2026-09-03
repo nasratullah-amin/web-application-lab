@@ -88,6 +88,20 @@ export class ReportRepository {
       total: filtered.length,
     };
   }
+
+  async delete(id: string): Promise<boolean> {
+    if (isDatabaseConnected()) {
+      try {
+        await getPrismaClient().securityReport.delete({
+          where: { id },
+        });
+        return true;
+      } catch {
+        // Fallback
+      }
+    }
+    return memoryDb.reports.delete(id);
+  }
 }
 
 export const reportRepository = new ReportRepository();

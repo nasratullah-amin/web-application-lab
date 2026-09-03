@@ -44,6 +44,32 @@ export function clearCachedCsrfToken(): void {
   cachedCsrfToken = null;
 }
 
+const SESSION_TOKEN_KEY = 'appsec_session_token';
+
+export function getSessionToken(): string | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage.getItem(SESSION_TOKEN_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionToken(token: string | null): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (token) {
+        localStorage.setItem(SESSION_TOKEN_KEY, token);
+      } else {
+        localStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    }
+  } catch {}
+}
+
+export function clearSessionToken(): void {
+  setSessionToken(null);
+}
+
 interface RequestOptions extends RequestInit {
   timeoutMs?: number;
 }
@@ -68,6 +94,12 @@ export async function apiRequest<T = any>(
   }
   headers.set('Accept', 'application/json');
 
+  // Attach session token in Authorization header if available
+  const token = getSessionToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
   // Inject CSRF token on mutating requests
   if (isMutating) {
     if (!cachedCsrfToken) {
@@ -91,7 +123,11 @@ export async function apiRequest<T = any>(
       const clone = response.clone();
       try {
         const errJson = await clone.json();
-        if (errJson?.error?.code === 'CSRF_INVALID' || errJson?.error?.code === 'CSRF_MISSING') {
+        if (
+          errJson?.error?.code === 'CSRF_INVALID' ||
+          errJson?.error?.code === 'CSRF_MISSING' ||
+          errJson?.error?.code === 'CSRF_TOKEN_INVALID'
+        ) {
           const freshToken = await fetchCsrfToken(true);
           if (freshToken) {
             headers.set('x-csrf-token', freshToken);
@@ -125,6 +161,11 @@ export async function apiRequest<T = any>(
     // If CSRF token is returned in response payload, update cache
     if (data?.csrfToken) {
       setCachedCsrfToken(data.csrfToken);
+    }
+
+    // If session token is returned in response payload, update cache
+    if (data?.sessionToken) {
+      setSessionToken(data.sessionToken);
     }
 
     return data as T;

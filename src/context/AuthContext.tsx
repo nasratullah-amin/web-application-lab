@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, SystemHealth } from '../types/frontend';
 import { api } from '../lib/api';
-import { clearCachedCsrfToken } from '../lib/api/client';
+import { clearCachedCsrfToken, clearSessionToken } from '../lib/api/client';
 
 interface AuthContextType {
   currentUser: User | null;
@@ -43,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Unauthenticated or expired session
       setCurrentUser(null);
+      clearSessionToken();
     } finally {
       setLoading(false);
     }
@@ -69,6 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await api.auth.logout();
     } finally {
       clearCachedCsrfToken();
+      clearSessionToken();
       setCurrentUser(null);
     }
   };

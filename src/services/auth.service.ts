@@ -1,4 +1,4 @@
-import { Role, UserStatus, AuditOutcome } from '@prisma/client';
+import { User, Role, UserStatus, AuditOutcome } from '@prisma/client';
 import { userRepository } from '../repositories/user.repository';
 import { sessionRepository } from '../repositories/session.repository';
 import { auditRepository } from '../repositories/audit.repository';
@@ -231,6 +231,38 @@ export class AuthService {
       ipAddress,
       outcome: AuditOutcome.SUCCESS,
     });
+  }
+
+  async updateProfile(
+    userId: string,
+    displayName: string,
+    ipAddress?: string
+  ): Promise<Omit<User, 'passwordHash'>> {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new Error('USER_NOT_FOUND');
+
+    const updated = await userRepository.update(user.id, {
+      displayName: displayName.trim(),
+    });
+    if (!updated) throw new Error('USER_NOT_FOUND');
+
+    await auditRepository.log({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'auth:profile_updated',
+      resourceType: 'User',
+      resourceId: user.id,
+      ipAddress,
+      outcome: AuditOutcome.SUCCESS,
+      metadata: {
+        oldDisplayName: user.displayName,
+        newDisplayName: updated.displayName,
+      },
+    });
+
+    const { passwordHash: _, ...safeUser } = updated;
+    return safeUser;
   }
 }
 

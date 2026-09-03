@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { Shield, Lock, Mail, User as UserIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
@@ -18,8 +18,7 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
 
   if (currentUser) {
-    navigate('/dashboard', { replace: true });
-    return null;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,8 +33,28 @@ export function RegisterPage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters in length.');
+    if (password.length < 10) {
+      setError('Password must be at least 10 characters in length.');
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setError('Password must contain at least one uppercase letter (A-Z).');
+      return;
+    }
+
+    if (!/[a-z]/.test(password)) {
+      setError('Password must contain at least one lowercase letter (a-z).');
+      return;
+    }
+
+    if (!/[0-9]/.test(password)) {
+      setError('Password must contain at least one digit (0-9).');
+      return;
+    }
+
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
+      setError('Password must contain at least one special character (!@#$%^&*...).');
       return;
     }
 
@@ -149,7 +168,7 @@ export function RegisterPage() {
                 />
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
-                At least 8 characters (Argon2id hashing with unique salt).
+                At least 10 characters with uppercase, lowercase, digit, and symbol.
               </p>
             </div>
 

@@ -101,6 +101,26 @@ export class ReportService {
     };
   }
 
+  async deleteReport(user: AuthenticatedUser, reportId: string): Promise<void> {
+    const report = await this.getReport(user, reportId);
+
+    await reportRepository.delete(report.id);
+
+    await auditRepository.log({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'report:delete',
+      resourceType: 'SecurityReport',
+      resourceId: report.id,
+      outcome: AuditOutcome.SUCCESS,
+      metadata: {
+        projectId: report.projectId,
+        title: report.title,
+      },
+    });
+  }
+
   private compileMarkdown(
     projectName: string,
     title: string,

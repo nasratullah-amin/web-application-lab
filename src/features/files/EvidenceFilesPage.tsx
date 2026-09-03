@@ -33,6 +33,7 @@ export function EvidenceFilesPage() {
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadFiles = useCallback(async () => {
     if (!activeProject) {
@@ -71,6 +72,23 @@ export function EvidenceFilesPage() {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDeleteFile = async (assetId: string, filename: string) => {
+    if (!window.confirm(`Are you sure you want to permanently delete "${filename}"?`)) {
+      return;
+    }
+    try {
+      setDeletingId(assetId);
+      setError(null);
+      await api.files.delete(assetId);
+      setSuccess(`File "${filename}" deleted.`);
+      await loadFiles();
+    } catch (err) {
+      setError(formatErrorMessage(err));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -222,7 +240,7 @@ export function EvidenceFilesPage() {
                     {formatDate(asset.createdAt)}
                   </TableCell>
 
-                  <TableCell className="text-right whitespace-nowrap">
+                  <TableCell className="text-right whitespace-nowrap space-x-2">
                     <a
                       href={api.files.downloadUrl(asset.id)}
                       download={asset.originalFilename}
@@ -231,6 +249,15 @@ export function EvidenceFilesPage() {
                       <Download className="w-3.5 h-3.5" />
                       Download
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteFile(asset.id, asset.originalFilename)}
+                      disabled={deletingId === asset.id}
+                      className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 font-medium hover:underline p-1 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete
+                    </button>
                   </TableCell>
                 </TableRow>
               ))}

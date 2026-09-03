@@ -12,6 +12,9 @@ import { connectDatabase } from './src/database/prisma';
 export async function createApp() {
   const app = express();
 
+  // Trust first reverse proxy hop (Render, Cloud Run, Load Balancers)
+  app.set('trust proxy', 1);
+
   // Basic request parsing
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
@@ -24,6 +27,16 @@ export async function createApp() {
   // Mount API Endpoints FIRST
   app.use('/api', apiRouter);
 
+  // Unmatched API routes return clean JSON 404 instead of falling through to SPA HTML
+  app.all('/api/*', (req, res) => {
+    res.status(404).json({
+      error: {
+        code: 'NOT_FOUND',
+        message: `API endpoint ${req.method} ${req.originalUrl} not found`,
+      },
+    });
+  });
+
   // Centralized Error Handling for API routes
   app.use(errorHandler);
 
@@ -35,7 +48,7 @@ async function startServer() {
   await connectDatabase();
 
   const app = await createApp();
-  const PORT = 3000;
+  const PORT = env.PORT || Number(process.env.PORT) || 3000;
 
   // Vite middleware in dev, static files in production
   if (process.env.NODE_ENV !== 'production') {

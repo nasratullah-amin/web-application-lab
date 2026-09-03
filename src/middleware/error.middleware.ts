@@ -38,6 +38,17 @@ export function errorHandler(
     return;
   }
 
+  // Handle password policy violations
+  if (err.message && err.message.startsWith('Password does not meet policy:')) {
+    res.status(400).json({
+      error: {
+        code: 'PASSWORD_POLICY_VIOLATION',
+        message: err.message,
+      },
+    });
+    return;
+  }
+
   // Handle common business logic error messages thrown by services
   const knownErrors: Record<string, { status: number; code: string; message: string }> = {
     PROJECT_NOT_FOUND: { status: 404, code: 'NOT_FOUND', message: 'Requested project was not found.' },
@@ -50,6 +61,8 @@ export function errorHandler(
     FORBIDDEN_RESOURCE: { status: 403, code: 'FORBIDDEN', message: 'You do not have authorization to access or modify this resource.' },
     USER_ALREADY_EXISTS: { status: 409, code: 'CONFLICT', message: 'A user with this email address already exists.' },
     INVALID_CREDENTIALS: { status: 401, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' },
+    ACCOUNT_SUSPENDED: { status: 403, code: 'ACCOUNT_SUSPENDED', message: 'Your account is suspended. Contact security administrator.' },
+    USER_NOT_FOUND: { status: 404, code: 'NOT_FOUND', message: 'User was not found.' },
     INVALID_CURRENT_PASSWORD: { status: 400, code: 'INVALID_CURRENT_PASSWORD', message: 'The current password provided is incorrect.' },
     TARGET_NOT_AUTHORIZED: { status: 400, code: 'TARGET_NOT_AUTHORIZED', message: 'Target is not in AUTHORIZED status. Security testing is prohibited.' },
   };

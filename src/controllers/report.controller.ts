@@ -42,6 +42,15 @@ export class ReportController {
       next(err);
     }
   }
+
+  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await reportService.deleteReport(req.user!, req.params.id);
+      res.json({ success: true, message: 'Report deleted successfully' });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 export const reportController = new ReportController();

@@ -13,6 +13,7 @@ import {
   FileText,
   Clock,
   Edit,
+  Trash2,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { Finding, FindingStatus } from '../../types/frontend';
@@ -32,6 +33,7 @@ export function FindingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!findingId) return;
@@ -42,6 +44,25 @@ export function FindingDetailPage() {
       .catch((err) => setError(formatErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [findingId]);
+
+  const handleDelete = async () => {
+    if (!finding) return;
+    if (
+      !window.confirm(
+        `Are you sure you want to permanently delete finding "${finding.title}"?`
+      )
+    ) {
+      return;
+    }
+    try {
+      setDeleting(true);
+      await api.findings.delete(finding.id);
+      navigate('/findings');
+    } catch (err) {
+      setError(formatErrorMessage(err));
+      setDeleting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -95,12 +116,24 @@ export function FindingDetailPage() {
 
         <div className="flex items-center gap-2.5">
           <Button
+            id="updateTriageStatusBtn"
             variant="primary"
             size="sm"
             onClick={() => setStatusModalOpen(true)}
             icon={<Edit className="w-3.5 h-3.5" />}
           >
             Update Triage Status
+          </Button>
+
+          <Button
+            id="deleteFindingBtn"
+            variant="danger"
+            size="sm"
+            onClick={handleDelete}
+            loading={deleting}
+            icon={<Trash2 className="w-3.5 h-3.5" />}
+          >
+            Delete
           </Button>
         </div>
       </div>

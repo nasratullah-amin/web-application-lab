@@ -117,6 +117,38 @@ export class TargetService {
     return updated;
   }
 
+  async updateTarget(
+    user: AuthenticatedUser,
+    targetId: string,
+    data: {
+      name?: string;
+      url?: string;
+      environment?: TargetEnvironment;
+      authorizedScope?: string;
+      notes?: string;
+    }
+  ): Promise<Target> {
+    const target = await this.getTarget(user, targetId);
+
+    const updated = await targetRepository.update(target.id, data);
+    if (!updated) throw new Error('TARGET_NOT_FOUND');
+
+    await auditRepository.log({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'target:update',
+      resourceType: 'Target',
+      resourceId: updated.id,
+      outcome: AuditOutcome.SUCCESS,
+      metadata: {
+        fields: Object.keys(data),
+      },
+    });
+
+    return updated;
+  }
+
   async deleteTarget(user: AuthenticatedUser, targetId: string): Promise<void> {
     const target = await this.getTarget(user, targetId);
 

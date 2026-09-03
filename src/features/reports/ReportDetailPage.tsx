@@ -8,6 +8,7 @@ import {
   FileText,
   Calendar,
   Layers,
+  Trash2,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { SecurityReport } from '../../types/frontend';
@@ -25,6 +26,7 @@ export function ReportDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!reportId) return;
@@ -35,6 +37,21 @@ export function ReportDetailPage() {
       .catch((err) => setError(formatErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [reportId]);
+
+  const handleDelete = async () => {
+    if (!report) return;
+    if (!window.confirm(`Are you sure you want to permanently delete report "${report.title}"?`)) {
+      return;
+    }
+    try {
+      setDeleting(true);
+      await api.reports.delete(report.id);
+      navigate('/reports');
+    } catch (err) {
+      setError(formatErrorMessage(err));
+      setDeleting(false);
+    }
+  };
 
   const handleCopy = () => {
     if (!report?.content) return;
@@ -130,6 +147,17 @@ export function ReportDetailPage() {
             icon={<Download className="w-3.5 h-3.5" />}
           >
             Download Report
+          </Button>
+
+          <Button
+            id="deleteReportBtn"
+            variant="danger"
+            size="sm"
+            onClick={handleDelete}
+            loading={deleting}
+            icon={<Trash2 className="w-3.5 h-3.5" />}
+          >
+            Delete
           </Button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   registerSchema,
   loginSchema,
   changePasswordSchema,
+  updateProfileSchema,
 } from '../validators';
 
 const router = Router();
@@ -25,6 +26,14 @@ router.post('/logout', requireAuth, csrfProtectionMiddleware, (req, res, next) =
 );
 
 router.get('/me', requireAuth, (req, res) => authController.me(req, res));
+
+router.patch(
+  '/profile',
+  requireAuth,
+  csrfProtectionMiddleware,
+  validateBody(updateProfileSchema),
+  (req, res, next) => authController.updateProfile(req, res, next)
+);
 
 router.get('/csrf', (req, res) => authController.getCsrf(req, res));
 

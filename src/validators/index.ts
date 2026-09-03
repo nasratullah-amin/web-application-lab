@@ -25,6 +25,10 @@ export const registerSchema = z.object({
   displayName: z.string().trim().min(2, 'Display name must be at least 2 characters').max(64),
 });
 
+export const updateProfileSchema = z.object({
+  displayName: z.string().trim().min(2, 'Display name must be at least 2 characters').max(64),
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().email('Invalid email address format'),
   password: z.string().min(1, 'Password is required'),
@@ -65,6 +69,14 @@ export const updateTargetAuthorizationSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });
 
+export const updateTargetSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  url: z.string().trim().url().optional(),
+  environment: z.nativeEnum(TargetEnvironment).optional(),
+  authorizedScope: z.string().trim().max(255).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
 // Test Run Validators
 export const createTestRunSchema = z.object({
   targetId: z.string().min(1, 'Target ID is required'),
@@ -72,6 +84,35 @@ export const createTestRunSchema = z.object({
 });
 
 // Finding Validators
+export const createFindingSchema = z.object({
+  targetId: z.string().min(1, 'Target ID is required'),
+  title: z.string().trim().min(3, 'Title must be at least 3 characters').max(150),
+  description: z.string().trim().min(5, 'Description is required'),
+  severity: z.nativeEnum(SeverityLevel),
+  confidence: z.enum(['CERTAIN', 'FIRM', 'TENTATIVE']).optional(),
+  cvssScore: z.number().min(0).max(10).optional(),
+  wstgId: z.string().trim().max(50).optional(),
+  affectedUrl: z.string().trim().url().optional(),
+  remediation: z.string().trim().optional(),
+  references: z.string().trim().optional(),
+  status: z.nativeEnum(FindingStatus).optional(),
+  evidence: z.any().optional(),
+});
+
+export const updateFindingSchema = z.object({
+  title: z.string().trim().min(3).max(150).optional(),
+  description: z.string().trim().min(5).optional(),
+  severity: z.nativeEnum(SeverityLevel).optional(),
+  confidence: z.enum(['CERTAIN', 'FIRM', 'TENTATIVE']).optional(),
+  cvssScore: z.number().min(0).max(10).optional(),
+  wstgId: z.string().trim().max(50).optional(),
+  affectedUrl: z.string().trim().url().optional(),
+  remediation: z.string().trim().optional(),
+  references: z.string().trim().optional(),
+  status: z.nativeEnum(FindingStatus).optional(),
+  evidence: z.any().optional(),
+});
+
 export const updateFindingStatusSchema = z.object({
   status: z.nativeEnum(FindingStatus),
 });

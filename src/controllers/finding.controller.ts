@@ -44,6 +44,41 @@ export class FindingController {
       next(err);
     }
   }
+
+  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const finding = await findingService.createFinding(
+        req.user!,
+        req.params.projectId,
+        req.body
+      );
+      res.status(201).json({ finding });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async update(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const finding = await findingService.updateFinding(
+        req.user!,
+        req.params.id,
+        req.body
+      );
+      res.json({ finding });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await findingService.deleteFinding(req.user!, req.params.id);
+      res.json({ success: true, message: 'Finding removed successfully' });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 export const findingController = new FindingController();

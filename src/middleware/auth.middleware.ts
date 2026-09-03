@@ -14,7 +14,13 @@ declare global {
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const rawToken = req.cookies?.[SESSION_COOKIE_NAME];
+  let rawToken = req.cookies?.[SESSION_COOKIE_NAME];
+  if (!rawToken) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      rawToken = authHeader.slice(7).trim();
+    }
+  }
 
   if (!rawToken || typeof rawToken !== 'string') {
     res.status(401).json({

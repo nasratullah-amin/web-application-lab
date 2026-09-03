@@ -14,8 +14,19 @@ export class ApiError extends Error {
 
 export function formatErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.code === 'INVALID_CREDENTIALS') {
+      return error.message || 'Invalid email or password.';
+    }
+    if (error.code === 'USER_ALREADY_EXISTS') {
+      return error.message || 'A user with this email address already exists.';
+    }
+    if (error.code === 'PASSWORD_POLICY_VIOLATION' || error.message.includes('Password does not meet policy')) {
+      return error.message;
+    }
     if (error.status === 401) {
-      return 'Your session has expired. Please sign in again.';
+      return error.message && error.message !== 'Unauthorized' && error.message !== 'UNAUTHENTICATED'
+        ? error.message
+        : 'Your session has expired. Please sign in again.';
     }
     if (error.status === 403) {
       return error.message || 'You do not have authorization to perform this action.';

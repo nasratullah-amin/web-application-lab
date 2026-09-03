@@ -75,6 +75,33 @@ export class FileService {
     await projectService.getProject(user, projectId);
     return fileRepository.listByProject(projectId);
   }
+
+  async deleteAsset(user: AuthenticatedUser, assetId: string): Promise<void> {
+    const { asset, absolutePath } = await this.getFileAsset(user, assetId);
+
+    // Safely remove from filesystem
+    try {
+      if (isPathInsideUploadDir(absolutePath) && fs.existsSync(absolutePath)) {
+        fs.unlinkSync(absolutePath);
+      }
+    } catch {}
+
+    await fileRepository.delete(asset.id);
+
+    await auditRepository.log({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'file:delete',
+      resourceType: 'FileAsset',
+      resourceId: asset.id,
+      outcome: AuditOutcome.SUCCESS,
+      metadata: {
+        projectId: asset.projectId,
+        originalFilename: asset.originalFilename,
+      },
+    });
+  }
 }
 
 export const fileService = new FileService();

@@ -19,8 +19,12 @@ import { Alert } from '../../components/ui/Alert';
 import { formatErrorMessage } from '../../lib/errors';
 
 export function ProfileSettingsPage() {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, checkSession } = useAuth();
   const { theme, setTheme, actualTheme } = useTheme();
+
+  // Profile state
+  const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
+  const [nameLoading, setNameLoading] = useState(false);
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -29,6 +33,27 @@ export function ProfileSettingsPage() {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const handleProfileUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!displayName.trim() || displayName.trim().length < 2) {
+      setError('Display name must be at least 2 characters.');
+      return;
+    }
+
+    try {
+      setNameLoading(true);
+      setError(null);
+      setSuccess(null);
+      await api.auth.updateProfile(displayName.trim());
+      await checkSession();
+      setSuccess('Display name updated successfully.');
+    } catch (err) {
+      setError(formatErrorMessage(err));
+    } finally {
+      setNameLoading(false);
+    }
+  };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +147,38 @@ export function ProfileSettingsPage() {
                 {currentUser.status}
               </span>
             </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <form onSubmit={handleProfileUpdate} className="flex flex-col sm:flex-row gap-3 items-end">
+              <div className="flex-1 w-full">
+                <label
+                  htmlFor="displayNameInput"
+                  className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  Update Display Name
+                </label>
+                <input
+                  id="displayNameInput"
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter researcher name"
+                  minLength={2}
+                  maxLength={64}
+                />
+              </div>
+              <Button
+                id="updateProfileBtn"
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={nameLoading}
+              >
+                Save Name
+              </Button>
+            </form>
           </div>
         </CardBody>
       </Card>

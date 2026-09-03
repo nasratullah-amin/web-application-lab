@@ -21,6 +21,7 @@ import {
   createTargetSchema,
   createTestRunSchema,
   listFindingsQuerySchema,
+  createFindingSchema,
   createReportSchema,
 } from '../validators';
 
@@ -92,6 +93,14 @@ router.get(
   requireAuth,
   validateQuery(listFindingsQuerySchema),
   (req, res, next) => findingController.list(req, res, next)
+);
+
+router.post(
+  '/:projectId/findings',
+  requireAuth,
+  csrfProtectionMiddleware,
+  validateBody(createFindingSchema),
+  (req, res, next) => findingController.create(req, res, next)
 );
 
 // Nested Reports in Project

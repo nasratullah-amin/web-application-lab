@@ -31,6 +31,7 @@ export class AuthController {
       res.status(201).json({
         user,
         csrfToken,
+        sessionToken,
       });
     } catch (err) {
       next(err);
@@ -55,6 +56,7 @@ export class AuthController {
       res.json({
         user,
         csrfToken,
+        sessionToken,
       });
     } catch (err) {
       next(err);
@@ -100,6 +102,19 @@ export class AuthController {
       res.json({
         success: true,
         message: 'Password updated successfully. Please log in with your new password.',
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { displayName } = req.body;
+      const updatedUser = await authService.updateProfile(req.user!.id, displayName, req.ip);
+      res.json({
+        user: updatedUser,
+        message: 'Profile updated successfully',
       });
     } catch (err) {
       next(err);
