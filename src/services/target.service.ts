@@ -16,7 +16,6 @@ export class TargetService {
       notes?: string;
     }
   ): Promise<Target> {
-    // IDOR / Project verification
     const project = await projectService.getProject(user, projectId);
 
     const target = await targetRepository.create({
@@ -24,7 +23,7 @@ export class TargetService {
       name: data.name,
       url: data.url,
       environment: data.environment,
-      authorizationStatus: AuthorizationStatus.PENDING, // Default: Explicit authorization required!
+      authorizationStatus: AuthorizationStatus.PENDING,
       authorizedScope: data.authorizedScope,
       notes: data.notes,
     });
@@ -53,7 +52,6 @@ export class TargetService {
       throw new Error('TARGET_NOT_FOUND');
     }
 
-    // Check project authorization
     await projectService.getProject(user, target.projectId);
     return target;
   }
@@ -64,7 +62,6 @@ export class TargetService {
     page = 1,
     limit = 25
   ): Promise<PaginatedResult<Target>> {
-    // Verify project access
     await projectService.getProject(user, projectId);
 
     const result = await targetRepository.listByProject(projectId, page, limit);

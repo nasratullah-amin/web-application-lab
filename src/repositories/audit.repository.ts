@@ -19,7 +19,6 @@ export interface AuditLogCreateData {
 export class AuditRepository {
   async log(data: AuditLogCreateData): Promise<AuditLog> {
     const id = crypto.randomUUID();
-    // Sanitize metadata to guarantee no secrets/passwords/cookies/tokens are ever stored
     const sanitizedMetadata = this.sanitizeMetadata(data.metadata);
 
     const entry: AuditLog = {
@@ -54,7 +53,6 @@ export class AuditRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -78,7 +76,6 @@ export class AuditRepository {
         ]);
         return { logs, total };
       } catch {
-        // Fallback
       }
     }
 

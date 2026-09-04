@@ -85,7 +85,6 @@ export async function apiRequest<T = any>(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  // Prepare headers
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = new Headers(options.headers || {});
 
@@ -94,13 +93,11 @@ export async function apiRequest<T = any>(
   }
   headers.set('Accept', 'application/json');
 
-  // Attach session token in Authorization header if available
   const token = getSessionToken();
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  // Inject CSRF token on mutating requests
   if (isMutating) {
     if (!cachedCsrfToken) {
       await fetchCsrfToken();
@@ -118,7 +115,6 @@ export async function apiRequest<T = any>(
       signal: controller.signal,
     });
 
-    // If 403 CSRF failure on mutating request, refresh token and retry once
     if (response.status === 403 && isMutating) {
       const clone = response.clone();
       try {
@@ -140,13 +136,11 @@ export async function apiRequest<T = any>(
           }
         }
       } catch {
-        // proceed with original response
       }
     }
 
     clearTimeout(timeoutId);
 
-    // Parse response
     const contentType = response.headers.get('content-type') || '';
     const isJson = contentType.includes('application/json');
     const data = isJson ? await response.json() : await response.text();
@@ -158,12 +152,10 @@ export async function apiRequest<T = any>(
       throw new ApiError(message, response.status, code, details);
     }
 
-    // If CSRF token is returned in response payload, update cache
     if (data?.csrfToken) {
       setCachedCsrfToken(data.csrfToken);
     }
 
-    // If session token is returned in response payload, update cache
     if (data?.sessionToken) {
       setSessionToken(data.sessionToken);
     }

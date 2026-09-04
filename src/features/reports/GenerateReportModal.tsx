@@ -21,7 +21,7 @@ export function GenerateReportModal({
   onSuccess,
 }: GenerateReportModalProps) {
   const [title, setTitle] = useState('');
-  const [methodology, setMethodology] = useState('OWASP Web Security Testing Guide (WSTG v4.2)');
+  const [methodology, setMethodology] = useState('OWASP Web Security Testing Guide (WSTG)');
   const [format, setFormat] = useState<ReportFormat>('MARKDOWN');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

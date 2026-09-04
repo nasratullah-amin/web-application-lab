@@ -13,15 +13,12 @@ describe('CSRF Defense Mechanisms', () => {
     const token = generateCsrfToken();
     const parts = token.split(':');
 
-    // Tamper with timestamp
     const tamperedTimestamp = `${parseInt(parts[0], 10) + 1000}:${parts[1]}:${parts[2]}`;
     expect(verifyCsrfToken(tamperedTimestamp)).toBe(false);
 
-    // Tamper with random bytes
     const tamperedPayload = `${parts[0]}:deadbeefdeadbeefdeadbeefdeadbeef:${parts[2]}`;
     expect(verifyCsrfToken(tamperedPayload)).toBe(false);
 
-    // Tamper with signature
     const tamperedSignature = `${parts[0]}:${parts[1]}:0000000000000000000000000000000000000000000000000000000000000000`;
     expect(verifyCsrfToken(tamperedSignature)).toBe(false);
   });

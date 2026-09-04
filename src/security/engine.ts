@@ -32,13 +32,11 @@ export class SecurityEngine {
     const startTime = Date.now();
     const logMessages: string[] = [];
 
-    // 1. Fetch TestRun
     const testRun = await testRunRepository.findById(testRunId);
     if (!testRun) {
       throw new Error('TEST_RUN_NOT_FOUND');
     }
 
-    // 2. Fetch Project & Verify Ownership/Access
     const project = await projectRepository.findById(testRun.projectId);
     if (!project) {
       throw new Error('PROJECT_NOT_FOUND');
@@ -58,7 +56,6 @@ export class SecurityEngine {
       throw new Error('FORBIDDEN_PROJECT_ACCESS');
     }
 
-    // 3. Fetch Target & Verify Authorization Boundary
     const target = await targetRepository.findById(testRun.targetId);
     if (!target) {
       throw new Error('TARGET_NOT_FOUND');
@@ -101,13 +98,11 @@ export class SecurityEngine {
       };
     }
 
-    // 4. Fetch SecurityTest Definition
     const testDef = await securityTestRepository.findById(testRun.securityTestId);
     if (!testDef || !testDef.enabled) {
       throw new Error('SECURITY_TEST_NOT_AVAILABLE');
     }
 
-    // 5. SSRF Defense Validation
     logMessages.push(`[SSRF Guard] Performing deep SSRF checks on ${target.url}`);
     const ssrfCheck = await SsrfGuard.validateUrl(target.url);
     if (!ssrfCheck.valid) {
@@ -146,7 +141,6 @@ export class SecurityEngine {
       };
     }
 
-    // 6. Transition status to RUNNING
     await testRunRepository.update(testRunId, {
       status: TestRunStatus.RUNNING,
       startedAt: new Date(),
@@ -156,7 +150,6 @@ export class SecurityEngine {
       `[Engine] Executing test ${testDef.id} (${testDef.name}) [Policy: ${testDef.executionPolicy}] against ${target.url}`
     );
 
-    // 7. Execute Test Handler
     let findingsDrafts: SecurityTestFindingDraft[] = [];
     try {
       switch (testDef.id) {
@@ -201,7 +194,6 @@ export class SecurityEngine {
           throw new Error(`Unrecognized test identifier: ${testDef.id}`);
       }
 
-      // 8. Persist Findings into Database
       for (const draft of findingsDrafts) {
         await findingRepository.create({
           projectId: project.id,
@@ -225,7 +217,6 @@ export class SecurityEngine {
       const summary = `Completed successfully in ${durationMs}ms. Identified ${findingsDrafts.length} finding(s).`;
       logMessages.push(`[Engine] ${summary}`);
 
-      // 9. Update TestRun Status to COMPLETED
       await testRunRepository.update(testRunId, {
         status: TestRunStatus.COMPLETED,
         resultSummary: summary,
@@ -233,7 +224,6 @@ export class SecurityEngine {
         executionLog: { messages: logMessages, durationMs } as any,
       });
 
-      // 10. Write Audit Log
       await auditRepository.log({
         actorId: user.id,
         actorEmail: user.email,

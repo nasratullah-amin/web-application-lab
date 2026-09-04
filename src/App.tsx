@@ -1,19 +1,15 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
-// Providers
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProjectProvider } from './context/ProjectContext';
 
-// Layout
 import { AppShell } from './components/layout/AppShell';
 
-// Auth Pages
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 
-// Feature Pages
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ProjectListPage } from './features/projects/ProjectListPage';
 import { ProjectDetailPage } from './features/projects/ProjectDetailPage';
@@ -37,11 +33,9 @@ export function App() {
         <ProjectProvider>
           <BrowserRouter>
             <Routes>
-              {/* Public Authentication Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
 
-              {/* Protected Application Routes */}
               <Route element={<AppShell />}>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
@@ -62,7 +56,6 @@ export function App() {
                 <Route path="/settings" element={<ProfileSettingsPage />} />
               </Route>
 
-              {/* Fallback */}
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </BrowserRouter>

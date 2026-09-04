@@ -57,13 +57,11 @@ export class FileService {
       throw new Error('FILE_NOT_FOUND');
     }
 
-    // Verify project access
     await projectService.getProject(user, asset.projectId);
 
     const uploadDir = path.resolve(process.cwd(), env.UPLOAD_DIR);
     const absolutePath = path.resolve(uploadDir, asset.storageKey);
 
-    // Path traversal verification
     if (!isPathInsideUploadDir(absolutePath) || !fs.existsSync(absolutePath)) {
       throw new Error('FILE_NOT_FOUND');
     }
@@ -79,7 +77,6 @@ export class FileService {
   async deleteAsset(user: AuthenticatedUser, assetId: string): Promise<void> {
     const { asset, absolutePath } = await this.getFileAsset(user, assetId);
 
-    // Safely remove from filesystem
     try {
       if (isPathInsideUploadDir(absolutePath) && fs.existsSync(absolutePath)) {
         fs.unlinkSync(absolutePath);

@@ -54,7 +54,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
 
   return (
     <header className="h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-3 z-20 shrink-0">
-      {/* Left: Mobile Toggle & Project Context Control */}
       <div className="flex items-center gap-2.5">
         <button
           onClick={onOpenMobileMenu}
@@ -64,7 +63,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           <Menu className="w-4 h-4" />
         </button>
 
-        {/* Polished Project Context Control */}
         <div className="relative">
           <button
             onClick={() => {
@@ -100,7 +98,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
                   </span>
                 </div>
 
-                {/* Search Input for > 3 projects */}
                 {projects.length > 3 && (
                   <div className="px-2 pb-1.5">
                     <div className="relative">
@@ -186,14 +183,17 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
         </div>
       </div>
 
-      {/* Right: Engine Status, Theme Toggle, User Dropdown */}
       <div className="flex items-center gap-2 sm:gap-2.5">
-        {/* System Health / DB Status Badge */}
+        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
+          <span className="text-slate-400">Dev:</span>
+          <span className="font-semibold text-slate-800 dark:text-slate-100">Nasrat Khan</span>
+        </div>
+
         <div
           title={`Backend: ${systemHealth?.status || 'Active'} | Storage: ${
             dbConnected ? 'PostgreSQL Persistent' : isEphemeral ? 'In-Memory Ephemeral' : 'Offline'
           }`}
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono bg-slate-900 border border-slate-700/80 text-slate-200 shadow-xs"
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
@@ -209,7 +209,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </span>
         </div>
 
-        {/* Theme Switcher */}
         <button
           onClick={() => setTheme(actualTheme === 'dark' ? 'light' : 'dark')}
           className="p-1.5 rounded border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
@@ -223,7 +222,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           )}
         </button>
 
-        {/* Profile Settings */}
         <button
           onClick={() => navigate('/profile')}
           className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors"
@@ -233,7 +231,6 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           <span className="max-w-[100px] truncate">{currentUser?.displayName || 'User'}</span>
         </button>
 
-        {/* Logout Button */}
         <Button
           variant="outline"
           size="sm"

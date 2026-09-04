@@ -32,7 +32,6 @@ export class FileRepository {
           data,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -47,7 +46,6 @@ export class FileRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.fileAssets.get(id) || null;
@@ -60,7 +58,6 @@ export class FileRepository {
           where: { storageKey },
         });
       } catch {
-        // Fallback
       }
     }
     for (const asset of memoryDb.fileAssets.values()) {
@@ -77,7 +74,6 @@ export class FileRepository {
           orderBy: { createdAt: 'desc' },
         });
       } catch {
-        // Fallback
       }
     }
     return Array.from(memoryDb.fileAssets.values())
@@ -93,7 +89,6 @@ export class FileRepository {
         });
         return true;
       } catch {
-        // Fallback
       }
     }
     return memoryDb.fileAssets.delete(id);

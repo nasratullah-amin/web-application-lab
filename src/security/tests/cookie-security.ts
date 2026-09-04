@@ -39,7 +39,6 @@ export async function runCookieSecurityTest(
       const hasSecure = lowerParts.some((p) => p === 'secure');
       const hasSameSite = lowerParts.some((p) => p.startsWith('samesite='));
 
-      // Flag missing HttpOnly
       if (!hasHttpOnly) {
         findings.push({
           title: `Cookie Missing HttpOnly Flag (${cookieName})`,
@@ -64,7 +63,6 @@ export async function runCookieSecurityTest(
         log.push(`[WSTG-SESS-02] Finding: Cookie ${cookieName} missing HttpOnly`);
       }
 
-      // Flag missing Secure on HTTPS
       if (targetUrl.startsWith('https://') && !hasSecure) {
         findings.push({
           title: `Cookie Missing Secure Flag over HTTPS (${cookieName})`,
@@ -88,7 +86,6 @@ export async function runCookieSecurityTest(
         log.push(`[WSTG-SESS-02] Finding: Cookie ${cookieName} missing Secure flag`);
       }
 
-      // Flag missing SameSite
       if (!hasSameSite) {
         findings.push({
           title: `Cookie Missing SameSite Attribute (${cookieName})`,

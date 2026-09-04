@@ -29,7 +29,6 @@ export function AuthorizeTargetModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Synchronize state when target changes
   React.useEffect(() => {
     if (target) {
       setStatus(target.authorizationStatus);
@@ -99,7 +98,6 @@ export function AuthorizeTargetModal({
         />
       )}
 
-      {/* Legal & Compliance Notice */}
       <div className="p-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 mb-4 text-xs text-amber-800 dark:text-amber-300 space-y-2">
         <div className="flex items-center gap-2 font-semibold">
           <Scale className="w-4 h-4 text-amber-600 dark:text-amber-400" />

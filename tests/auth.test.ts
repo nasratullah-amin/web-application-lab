@@ -25,7 +25,7 @@ describe('Authentication & Password Security', () => {
 
       expect(hash1).toMatch(/^\$argon2id\$/);
       expect(hash2).toMatch(/^\$argon2id\$/);
-      expect(hash1).not.toBe(hash2); // Distinct salt each time
+      expect(hash1).not.toBe(hash2); 
 
       const valid1 = await verifyPassword(hash1, password);
       const valid2 = await verifyPassword(hash2, password);
@@ -86,7 +86,6 @@ describe('Authentication & Password Security', () => {
 
       await authService.logout(sessionToken, user);
 
-      // Subsequent logout is idempotent
       await expect(authService.logout(sessionToken, user)).resolves.not.toThrow();
     });
 

@@ -34,7 +34,6 @@ export class ProjectService {
       throw new Error('PROJECT_NOT_FOUND');
     }
 
-    // IDOR / BOLA Check
     if (user.role !== 'ADMIN' && project.ownerId !== user.id) {
       await auditRepository.log({
         actorId: user.id,
@@ -80,7 +79,6 @@ export class ProjectService {
     projectId: string,
     data: { name?: string; description?: string; status?: any }
   ): Promise<Project> {
-    // IDOR check
     const existing = await this.getProject(user, projectId);
 
     const updated = await projectRepository.update(existing.id, data);
@@ -101,7 +99,6 @@ export class ProjectService {
   }
 
   async deleteProject(user: AuthenticatedUser, projectId: string): Promise<void> {
-    // IDOR check
     const existing = await this.getProject(user, projectId);
 
     await projectRepository.delete(existing.id);

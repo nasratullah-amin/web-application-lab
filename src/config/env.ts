@@ -9,7 +9,7 @@ const envSchema = z.object({
   APP_URL: z.string().default('http://localhost:3000'),
   DATABASE_URL: z.string().default('postgresql://postgres:postgres@localhost:5432/web_appsec_lab?schema=public'),
   SESSION_SECRET: z.string().min(16).default('development_insecure_session_secret_change_in_prod'),
-  SESSION_MAX_AGE_MS: z.coerce.number().default(86400000), // 24 hours
+  SESSION_MAX_AGE_MS: z.coerce.number().default(86400000),
   CSRF_SECRET: z.string().min(16).default('development_insecure_csrf_secret_change_in_prod'),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   UPLOAD_DIR: z.string().default('./uploads'),
@@ -26,7 +26,7 @@ const envSchema = z.object({
     z.boolean()
   ).default(false),
   SECURITY_ENGINE_TIMEOUT_MS: z.coerce.number().default(5000),
-  SECURITY_ENGINE_MAX_RESPONSE_BYTES: z.coerce.number().default(1048576), // 1MB
+  SECURITY_ENGINE_MAX_RESPONSE_BYTES: z.coerce.number().default(1048576),
 });
 
 const parsed = envSchema.safeParse(process.env);

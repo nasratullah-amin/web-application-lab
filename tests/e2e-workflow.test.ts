@@ -44,21 +44,18 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
   });
 
   it('executes full project, target, test, finding, report, file, and profile workflows', async () => {
-    // 1. Profile Update
     const updatedUser = await authService.updateProfile(
       researcher.id,
       'Senior Security Architect'
     );
     expect(updatedUser.displayName).toBe('Senior Security Architect');
 
-    // 2. Project Creation
     const project = await projectService.createProject(researcher, {
       name: 'Cloud Payment Gateway Security Audit',
       description: 'Comprehensive OWASP WSTG evaluation',
     });
     expect(project.id).toBeDefined();
 
-    // 3. Target Creation & Scoping
     const target = await targetService.createTarget(researcher, project.id, {
       name: 'Staging API Endpoint',
       url: 'https://example.com',
@@ -69,30 +66,26 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     expect(target.id).toBeDefined();
     expect(target.authorizationStatus).toBe(AuthorizationStatus.PENDING);
 
-    // 4. Target Authorization
     const authorizedTarget = await targetService.updateAuthorization(researcher, target.id, {
       authorizationStatus: AuthorizationStatus.AUTHORIZED,
       notes: 'Signed contract verified by legal',
     });
     expect(authorizedTarget.authorizationStatus).toBe(AuthorizationStatus.AUTHORIZED);
 
-    // 5. Target Update
     const modifiedTarget = await targetService.updateTarget(researcher, target.id, {
       notes: 'RoE verified and approved',
     });
     expect(modifiedTarget.notes).toBe('RoE verified and approved');
 
-    // 6. Security Test Initiation (runs SecurityEngine with safe mock/real response)
     const runResult = await testRunService.initiateTestRun(
       researcher,
       project.id,
       target.id,
-      'WSTG-CONF-08' // Content Security Policy check
+      'WSTG-CONF-08' 
     );
     expect(runResult.testRun.id).toBeDefined();
     expect(runResult.testRun.status).toBe('COMPLETED');
 
-    // 7. Manual Finding Creation
     const manualFinding = await findingService.createFinding(researcher, project.id, {
       targetId: target.id,
       title: 'Missing HSTS Security Header',
@@ -106,7 +99,6 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     expect(manualFinding.id).toBeDefined();
     expect(manualFinding.severity).toBe(SeverityLevel.MEDIUM);
 
-    // 8. Update Finding Status
     const triagedFinding = await findingService.updateFindingStatus(
       researcher,
       manualFinding.id,
@@ -114,7 +106,6 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     );
     expect(triagedFinding.status).toBe(FindingStatus.CONFIRMED);
 
-    // 9. Report Generation
     const report = await reportService.generateReport(
       researcher,
       project.id,
@@ -126,7 +117,6 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     expect(report.content).toContain('Executive Security Assessment Report');
     expect(report.findingsCount).toBeGreaterThanOrEqual(1);
 
-    // 10. File Upload & Verification
     const dummyFile: Express.Multer.File = {
       fieldname: 'file',
       originalname: 'poc_exploit.py',
@@ -139,7 +129,6 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
       buffer: Buffer.from('print("Proof of concept execution trace")'),
       stream: null as any,
     };
-    // Ensure dir and file exist for test
     if (!fs.existsSync(dummyFile.destination)) {
       fs.mkdirSync(dummyFile.destination, { recursive: true });
     }
@@ -149,19 +138,14 @@ describe('Complete Security Platform Lifecycle Workflow', () => {
     expect(asset.id).toBeDefined();
     expect(asset.originalFilename).toBe('poc_exploit.py');
 
-    // 11. Delete File Asset
     await fileService.deleteAsset(researcher, asset.id);
 
-    // 12. Delete Report
     await reportService.deleteReport(researcher, report.id);
 
-    // 13. Delete Finding
     await findingService.deleteFinding(researcher, manualFinding.id);
 
-    // 14. Target Delete
     await targetService.deleteTarget(researcher, target.id);
 
-    // 15. Verify IDOR blocking when foreign researcher attempts to tamper
     await expect(
       findingService.createFinding(attacker, project.id, {
         targetId: target.id,

@@ -30,7 +30,6 @@ export async function runHstsAndHeadersTest(
 
     const isHttps = targetUrl.startsWith('https://');
 
-    // 1. Check Strict-Transport-Security (HSTS)
     if (isHttps && !headers['strict-transport-security']) {
       findings.push({
         title: 'Missing HTTP Strict Transport Security (HSTS) Header',
@@ -57,7 +56,6 @@ export async function runHstsAndHeadersTest(
       log.push('[WSTG-CONF-07] Finding identified: Missing HSTS header');
     }
 
-    // 2. Check Content-Security-Policy
     if (!headers['content-security-policy']) {
       findings.push({
         title: 'Missing Content-Security-Policy (CSP) Header',
@@ -83,7 +81,6 @@ export async function runHstsAndHeadersTest(
       log.push('[WSTG-CONF-07] Finding identified: Missing Content-Security-Policy header');
     }
 
-    // 3. Check X-Content-Type-Options
     if (!headers['x-content-type-options'] || headers['x-content-type-options'].toLowerCase() !== 'nosniff') {
       findings.push({
         title: 'Missing or Incomplete X-Content-Type-Options Header',
@@ -108,7 +105,6 @@ export async function runHstsAndHeadersTest(
       log.push('[WSTG-CONF-07] Finding identified: Missing X-Content-Type-Options');
     }
 
-    // 4. Check X-Frame-Options or CSP frame-ancestors
     if (!headers['x-frame-options'] && !headers['content-security-policy']?.includes('frame-ancestors')) {
       findings.push({
         title: 'Missing Anti-Clickjacking Frame Protection',

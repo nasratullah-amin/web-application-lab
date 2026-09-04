@@ -103,7 +103,6 @@ export class ReportService {
       throw new Error('REPORT_NOT_FOUND');
     }
 
-    // Verify project access
     await projectService.getProject(user, report.projectId);
     return formatReport(report);
   }

@@ -41,7 +41,6 @@ export class TargetRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -56,7 +55,6 @@ export class TargetRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.targets.get(id) || null;
@@ -83,7 +81,6 @@ export class TargetRepository {
         ]);
         return { targets, total };
       } catch {
-        // Fallback
       }
     }
 
@@ -108,7 +105,6 @@ export class TargetRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -132,13 +128,11 @@ export class TargetRepository {
         });
         return true;
       } catch {
-        // Fallback
       }
     }
 
     const existed = memoryDb.targets.delete(id);
     if (existed) {
-      // Remove test runs and findings associated with target
       for (const [rId, run] of memoryDb.testRuns.entries()) {
         if (run.targetId === id) memoryDb.testRuns.delete(rId);
       }

@@ -48,7 +48,6 @@ export function ExecuteTestModal({
           if (defaultTargetId && list.some((t) => t.id === defaultTargetId)) {
             setSelectedTargetId(defaultTargetId);
           } else if (list.length > 0) {
-            // Pick first authorized target or first target
             const firstAuth = list.find((t) => t.authorizationStatus === 'AUTHORIZED');
             setSelectedTargetId(firstAuth ? firstAuth.id : list[0].id);
           }
@@ -172,7 +171,6 @@ export function ExecuteTestModal({
         </div>
       ) : (
         <div className="space-y-4">
-          {/* Test Definition Box */}
           <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">
@@ -189,7 +187,6 @@ export function ExecuteTestModal({
             </div>
           </div>
 
-          {/* Target Selection */}
           <div>
             <label
               htmlFor="targetSelect"
@@ -230,7 +227,6 @@ export function ExecuteTestModal({
             )}
           </div>
 
-          {/* Target Status Warning */}
           {selectedTarget && (
             <div
               className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${

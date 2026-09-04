@@ -44,7 +44,6 @@ describe('Security Testing Engine & WSTG Alignment', () => {
       expect(catalogEntry?.wstgId).toBe('WSTG-CONF-08');
       expect(catalogEntry?.category).toMatch(/Configuration/i);
 
-      // Verify alias fallback works safely
       const aliasEntry = getWstgDetails('WSTG-INPV-05');
       expect(aliasEntry).toBeDefined();
       expect(aliasEntry?.wstgId).toBe('WSTG-CONF-08');

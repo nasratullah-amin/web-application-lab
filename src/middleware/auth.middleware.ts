@@ -68,7 +68,6 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
 
-  // Touch lastActivityAt in background
   sessionRepository.updateActivity(session.id).catch(() => {});
 
   req.user = {

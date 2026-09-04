@@ -88,7 +88,6 @@ export function FindingDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -138,7 +137,6 @@ export function FindingDetailPage() {
         </div>
       </div>
 
-      {/* Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardBody className="p-4">
@@ -174,7 +172,6 @@ export function FindingDetailPage() {
         </Card>
       </div>
 
-      {/* Vulnerability Details */}
       <Card>
         <CardHeader
           title="Vulnerability Description &amp; Scope"
@@ -229,7 +226,6 @@ export function FindingDetailPage() {
         </CardBody>
       </Card>
 
-      {/* Security Evidence & Artifacts */}
       {evidence && (
         <Card>
           <CardHeader
@@ -253,7 +249,6 @@ export function FindingDetailPage() {
               </div>
             )}
 
-            {/* Probe Request */}
             {evidence.request && (
               <div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
@@ -270,7 +265,6 @@ export function FindingDetailPage() {
               </div>
             )}
 
-            {/* Probe Response */}
             {evidence.response && (
               <div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
@@ -286,7 +280,6 @@ export function FindingDetailPage() {
               </div>
             )}
 
-            {/* Indicators */}
             {evidence.indicators && evidence.indicators.length > 0 && (
               <div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
@@ -305,7 +298,6 @@ export function FindingDetailPage() {
         </Card>
       )}
 
-      {/* Update Status Modal */}
       <UpdateFindingStatusModal
         finding={finding}
         isOpen={statusModalOpen}

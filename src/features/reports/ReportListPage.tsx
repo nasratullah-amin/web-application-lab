@@ -70,7 +70,6 @@ export function ReportListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -177,7 +176,6 @@ export function ReportListPage() {
         </Card>
       )}
 
-      {/* Generate Report Modal */}
       <GenerateReportModal
         projectId={activeProject.id}
         isOpen={generateModalOpen}

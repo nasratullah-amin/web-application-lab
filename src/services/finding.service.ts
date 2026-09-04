@@ -12,7 +12,6 @@ export class FindingService {
       throw new Error('FINDING_NOT_FOUND');
     }
 
-    // Verify project access
     await projectService.getProject(user, finding.projectId);
     return finding;
   }
@@ -24,7 +23,6 @@ export class FindingService {
     page = 1,
     limit = 25
   ): Promise<PaginatedResult<Finding>> {
-    // Verify project access
     await projectService.getProject(user, projectId);
 
     const result = await findingRepository.listByProject(projectId, filters, page, limit);

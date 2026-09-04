@@ -73,7 +73,6 @@ describe('File Upload & Storage Security', () => {
         name: "Alice's Secret Evidence Scope",
       });
 
-      // Create a temporary mock file on disk
       const tempStorageKey = 'mock-asset-key-12345.png';
       const tempPath = path.resolve(process.cwd(), 'uploads', tempStorageKey);
       fs.mkdirSync(path.dirname(tempPath), { recursive: true });
@@ -91,11 +90,9 @@ describe('File Upload & Storage Security', () => {
       });
 
       try {
-        // Alice can access her project file
         const aliceAccess = await fileService.getFileAsset(aliceUser, asset.id);
         expect(aliceAccess.asset.id).toBe(asset.id);
 
-        // Bob cannot access Alice's file (BOLA prevented)
         await expect(fileService.getFileAsset(bobUser, asset.id)).rejects.toThrow(
           'FORBIDDEN_PROJECT_ACCESS'
         );

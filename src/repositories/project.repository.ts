@@ -26,7 +26,6 @@ export class ProjectRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -41,7 +40,6 @@ export class ProjectRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.projects.get(id) || null;
@@ -68,7 +66,6 @@ export class ProjectRepository {
         ]);
         return { projects, total };
       } catch {
-        // Fallback
       }
     }
 
@@ -101,7 +98,6 @@ export class ProjectRepository {
         ]);
         return { projects, total };
       } catch {
-        // Fallback
       }
     }
 
@@ -126,7 +122,6 @@ export class ProjectRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -150,26 +145,20 @@ export class ProjectRepository {
         });
         return true;
       } catch {
-        // Fallback
       }
     }
 
-    // Cascade in memoryDb
     const existed = memoryDb.projects.delete(id);
     if (existed) {
-      // Remove associated targets
       for (const [tId, target] of memoryDb.targets.entries()) {
         if (target.projectId === id) memoryDb.targets.delete(tId);
       }
-      // Remove associated test runs
       for (const [rId, run] of memoryDb.testRuns.entries()) {
         if (run.projectId === id) memoryDb.testRuns.delete(rId);
       }
-      // Remove associated findings
       for (const [fId, finding] of memoryDb.findings.entries()) {
         if (finding.projectId === id) memoryDb.findings.delete(fId);
       }
-      // Remove associated reports
       for (const [rpId, rep] of memoryDb.reports.entries()) {
         if (rep.projectId === id) memoryDb.reports.delete(rpId);
       }

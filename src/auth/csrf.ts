@@ -5,7 +5,7 @@ import { env } from '../config/env';
 export const CSRF_COOKIE_NAME = 'appsec_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
 
-const CSRF_VALIDITY_MS = 2 * 60 * 60 * 1000; // 2 hours
+const CSRF_VALIDITY_MS = 2 * 60 * 60 * 1000; 
 
 export function generateCsrfToken(): string {
   const timestamp = Date.now().toString();
@@ -30,12 +30,10 @@ export function verifyCsrfToken(token: string): boolean {
 
   if (isNaN(timestamp)) return false;
 
-  // Reject expired tokens
   if (Date.now() - timestamp > CSRF_VALIDITY_MS) {
     return false;
   }
 
-  // Verify HMAC signature in constant time
   const payload = `${timestampStr}:${randomBytes}`;
   const expectedSignature = crypto
     .createHmac('sha256', env.CSRF_SECRET)
@@ -54,7 +52,7 @@ export function verifyCsrfToken(token: string): boolean {
 
 export function attachCsrfCookie(res: Response, token: string): void {
   res.cookie(CSRF_COOKIE_NAME, token, {
-    httpOnly: false, // Accessible to client-side JS so frontend can include in x-csrf-token header
+    httpOnly: false,
     secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
@@ -64,13 +62,11 @@ export function attachCsrfCookie(res: Response, token: string): void {
 export const setCsrfCookie = attachCsrfCookie;
 
 export function csrfProtectionMiddleware(req: Request, res: Response, next: NextFunction): void {
-  // Safe HTTP methods do not change state
   const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
   if (safeMethods.includes(req.method)) {
     return next();
   }
 
-  // Allow registration and login without pre-existing session CSRF
   if (
     req.path.endsWith('/auth/login') ||
     req.path.endsWith('/auth/register')

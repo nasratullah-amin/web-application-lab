@@ -8,7 +8,6 @@ export async function runHttpMethodsTest(
   const findings: SecurityTestFindingDraft[] = [];
   const log: string[] = [`[WSTG-APIT-01] Testing HTTP verbs against ${targetUrl}`];
 
-  // Test OPTIONS verb
   const optController = new AbortController();
   const optTimer = setTimeout(() => optController.abort(), env.SECURITY_ENGINE_TIMEOUT_MS);
 
@@ -54,7 +53,6 @@ export async function runHttpMethodsTest(
     log.push(`[WSTG-APIT-01] OPTIONS probe error: ${err.message || 'Timeout'}`);
   }
 
-  // Test direct TRACE probe
   const traceController = new AbortController();
   const traceTimer = setTimeout(() => traceController.abort(), env.SECURITY_ENGINE_TIMEOUT_MS);
 

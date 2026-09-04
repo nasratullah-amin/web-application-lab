@@ -57,24 +57,20 @@ describe('RBAC & IDOR / BOLA Protections', () => {
   });
 
   it('blocks IDOR attempts by another user attempting to access foreign projects', async () => {
-    // Alice creates project
     const aliceProject = await projectService.createProject(researcherUser1, {
       name: "Alice's Secret Project",
     });
 
-    // Bob tries to view Alice's project (BOLA/IDOR attempt)
     await expect(
       projectService.getProject(researcherUser2, aliceProject.id)
     ).rejects.toThrow('FORBIDDEN_PROJECT_ACCESS');
 
-    // Bob tries to modify Alice's project
     await expect(
       projectService.updateProject(researcherUser2, aliceProject.id, {
         name: 'Hijacked Name',
       })
     ).rejects.toThrow('FORBIDDEN_PROJECT_ACCESS');
 
-    // Bob tries to delete Alice's project
     await expect(
       projectService.deleteProject(researcherUser2, aliceProject.id)
     ).rejects.toThrow('FORBIDDEN_PROJECT_ACCESS');
@@ -102,7 +98,6 @@ describe('RBAC & IDOR / BOLA Protections', () => {
 
     expect(target.authorizationStatus).toBe('PENDING');
 
-    // Bob cannot add a target to Alice's project
     await expect(
       targetService.createTarget(researcherUser2, aliceProject.id, {
         name: 'Malicious Injected Target',
@@ -136,7 +131,6 @@ describe('RBAC & IDOR / BOLA Protections', () => {
         name: "Alice's Private Engagement",
       });
 
-      // Bob (researcherUser2) attempts to list test runs of Alice's project
       await expect(
         testRunService.listTestRuns(researcherUser2, aliceProject.id)
       ).rejects.toThrow('FORBIDDEN_PROJECT_ACCESS');
@@ -159,7 +153,6 @@ describe('RBAC & IDOR / BOLA Protections', () => {
         url: 'https://authorized.example.com',
       });
 
-      // Bob attempts to initiate a test run on Alice's project/target
       await expect(
         testRunService.initiateTestRun(
           researcherUser2,

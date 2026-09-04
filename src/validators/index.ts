@@ -15,7 +15,6 @@ export const projectTargetParamsSchema = z.object({
   targetId: z.string().optional(),
 });
 
-// Auth Validators
 export const registerSchema = z.object({
   email: z.string().trim().email('Invalid email address format'),
   password: z
@@ -42,7 +41,6 @@ export const changePasswordSchema = z.object({
     .max(128, 'New password must not exceed 128 characters'),
 });
 
-// Project Validators
 export const createProjectSchema = z.object({
   name: z.string().trim().min(3, 'Project name must be at least 3 characters').max(100),
   description: z.string().trim().max(500).optional(),
@@ -54,7 +52,6 @@ export const updateProjectSchema = z.object({
   status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
 });
 
-// Target Validators
 export const createTargetSchema = z.object({
   name: z.string().trim().min(2, 'Target name must be at least 2 characters').max(100),
   url: z.string().trim().url('Must provide a valid target URL (e.g. https://target.example.com)'),
@@ -77,13 +74,11 @@ export const updateTargetSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
 });
 
-// Test Run Validators
 export const createTestRunSchema = z.object({
   targetId: z.string().min(1, 'Target ID is required'),
   securityTestId: z.string().min(1, 'Security Test ID is required'),
 });
 
-// Finding Validators
 export const createFindingSchema = z.object({
   targetId: z.string().min(1, 'Target ID is required'),
   title: z.string().trim().min(3, 'Title must be at least 3 characters').max(150),
@@ -122,11 +117,10 @@ export const listFindingsQuerySchema = paginationSchema.extend({
   status: z.nativeEnum(FindingStatus).optional(),
 });
 
-// Report Validators
 export const createReportSchema = z.object({
   title: z.string().trim().min(3, 'Report title must be at least 3 characters').max(120),
   methodology: z.string().trim().min(10, 'Methodology must be documented').default(
-    'OWASP Web Security Testing Guide (WSTG v4.2) methodology with authorized scope inspection.'
+    'OWASP Web Security Testing Guide (WSTG) methodology with authorized scope inspection.'
   ),
   format: z.nativeEnum(ReportFormat).default(ReportFormat.MARKDOWN),
 });

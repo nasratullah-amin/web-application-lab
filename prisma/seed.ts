@@ -24,7 +24,6 @@ export async function seed() {
 
   console.log('[Seed] Starting database seed...');
 
-  // Seed standard security tests
   for (const test of DEFAULT_SECURITY_TESTS) {
     await prisma.securityTest.upsert({
       where: { id: test.id },
@@ -43,7 +42,6 @@ export async function seed() {
   }
   console.log(`[Seed] Successfully synced ${DEFAULT_SECURITY_TESTS.length} security tests.`);
 
-  // Seed standard default users
   const adminPasswordHash = await hash('AdminSecurePass123!');
   const researcherPasswordHash = await hash('ResearcherPass123!');
   const userPasswordHash = await hash('AnalystPass123!');
@@ -101,7 +99,6 @@ export async function seed() {
   await prisma.$disconnect();
 }
 
-// Only execute when run directly from CLI (safe across ESM, tsx, and CJS environments)
 function checkIsDirectCliRun(): boolean {
   if (typeof process === 'undefined' || !process.argv || !process.argv[1]) {
     return false;
@@ -115,7 +112,6 @@ function checkIsDirectCliRun(): boolean {
       return scriptArg === fileURLToPath(import.meta.url);
     }
   } catch {
-    // ignore
   }
   return false;
 }

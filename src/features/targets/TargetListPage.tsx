@@ -40,7 +40,6 @@ export function TargetListPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Modals
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [targetToAuthorize, setTargetToAuthorize] = useState<Target | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -104,7 +103,6 @@ export function TargetListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -147,7 +145,6 @@ export function TargetListPage() {
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
       {success && <Alert type="success" message={success} onClose={() => setSuccess(null)} />}
 
-      {/* Target Table */}
       {loading ? (
         <SkeletonTable rows={4} cols={5} />
       ) : targets.length === 0 ? (
@@ -209,7 +206,6 @@ export function TargetListPage() {
 
                   <TableCell className="text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      {/* Execute Test */}
                       <Button
                         variant="secondary"
                         size="sm"
@@ -226,7 +222,6 @@ export function TargetListPage() {
                         Test
                       </Button>
 
-                      {/* Authorize / Revoke */}
                       {canManage && (
                         <Button
                           variant="outline"
@@ -238,7 +233,6 @@ export function TargetListPage() {
                         </Button>
                       )}
 
-                      {/* Delete */}
                       {canManage && (
                         <Button
                           variant="ghost"
@@ -260,7 +254,6 @@ export function TargetListPage() {
         </Card>
       )}
 
-      {/* Add Target Modal */}
       <CreateTargetModal
         isOpen={createModalOpen}
         projectId={activeProject.id}
@@ -268,7 +261,6 @@ export function TargetListPage() {
         onSuccess={() => loadTargets()}
       />
 
-      {/* Authorize Target Modal */}
       <AuthorizeTargetModal
         target={targetToAuthorize}
         isOpen={!!targetToAuthorize}

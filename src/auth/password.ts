@@ -34,7 +34,6 @@ export function validatePasswordPolicy(password: string): PasswordPolicyResult {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  // Argon2id default settings: memoryCost 19456, timeCost 2, parallelism 1
   return hash(password, {
     memoryCost: 19456,
     timeCost: 2,

@@ -49,7 +49,6 @@ export class FindingRepository {
           data,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -64,7 +63,6 @@ export class FindingRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.findings.get(id) || null;
@@ -98,7 +96,6 @@ export class FindingRepository {
         ]);
         return { findings, total };
       } catch {
-        // Fallback
       }
     }
 
@@ -132,7 +129,6 @@ export class FindingRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -156,7 +152,6 @@ export class FindingRepository {
         });
         return true;
       } catch {
-        // Fallback
       }
     }
     return memoryDb.findings.delete(id);

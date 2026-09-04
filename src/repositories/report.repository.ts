@@ -33,7 +33,6 @@ export class ReportRepository {
           data,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -48,7 +47,6 @@ export class ReportRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.reports.get(id) || null;
@@ -75,7 +73,6 @@ export class ReportRepository {
         ]);
         return { reports, total };
       } catch {
-        // Fallback
       }
     }
 
@@ -97,7 +94,6 @@ export class ReportRepository {
         });
         return true;
       } catch {
-        // Fallback
       }
     }
     return memoryDb.reports.delete(id);

@@ -12,22 +12,17 @@ import { connectDatabase } from './src/database/prisma';
 export async function createApp() {
   const app = express();
 
-  // Trust first reverse proxy hop (Render, Cloud Run, Load Balancers)
   app.set('trust proxy', 1);
 
-  // Basic request parsing
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  // CORS and Security Headers
   app.use(corsMiddleware);
   app.use(securityHeadersMiddleware);
 
-  // Mount API Endpoints FIRST
   app.use('/api', apiRouter);
 
-  // Unmatched API routes return clean JSON 404 instead of falling through to SPA HTML
   app.all('/api/*', (req, res) => {
     res.status(404).json({
       error: {
@@ -37,20 +32,17 @@ export async function createApp() {
     });
   });
 
-  // Centralized Error Handling for API routes
   app.use(errorHandler);
 
   return app;
 }
 
 async function startServer() {
-  // Connect database or fallback to memory
   await connectDatabase();
 
   const app = await createApp();
   const PORT = Number(process.env.PORT) || env.PORT || 3000;
 
-  // Vite middleware in dev, static files in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -59,7 +51,6 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    // Prevent direct access to server bundles and sourcemaps
     app.use((req, res, next) => {
       if (req.path === '/server.cjs' || req.path === '/server.cjs.map') {
         return res.status(404).end();
@@ -77,7 +68,6 @@ async function startServer() {
   });
 }
 
-// Start if run directly
 if (process.env.NODE_ENV !== 'test') {
   startServer().catch((err) => {
     console.error('[Server Boot Failure]:', err);

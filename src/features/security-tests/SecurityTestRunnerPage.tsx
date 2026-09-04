@@ -44,18 +44,8 @@ export function SecurityTestRunnerPage() {
   const { currentUser } = useAuth();
   const { projects, activeProject, setSelectedProjectId: setGlobalProjectId } = useProjects();
 
-  // Workflow State Steps (1 to 9)
-  // Step 1: Project
-  // Step 2: Target
-  // Step 3: Test
-  // Step 4: Review Scope
-  // Step 5: Review Configuration
-  // Step 6: Explicit Confirmation
-  // Step 7/8: Execute & Monitor
-  // Step 9: Results
   const [currentStep, setCurrentStep] = useState<number>(1);
 
-  // Selections
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     searchParams.get('project') || activeProject?.id || ''
   );
@@ -68,36 +58,30 @@ export function SecurityTestRunnerPage() {
     searchParams.get('test') || ''
   );
 
-  // Configuration options (Step 5)
   const [customPath, setCustomPath] = useState('');
   const [customHeaders, setCustomHeaders] = useState('');
   const [timeoutMs, setTimeoutMs] = useState(15000);
   const [followRedirects, setFollowRedirects] = useState(true);
 
-  // Confirmation state (Step 6)
   const [authorizedConfirmation, setAuthorizedConfirmation] = useState(false);
   const [auditLogNotice, setAuditLogNotice] = useState(false);
 
-  // Execution & Monitor state (Step 7/8/9)
   const [executing, setExecuting] = useState(false);
   const [executedRun, setExecutedRun] = useState<TestRun | null>(null);
   const [runFindings, setRunFindings] = useState<Finding[]>([]);
   const [logs, setLogs] = useState<string[]>([]);
   const [executionError, setExecutionError] = useState<string | null>(null);
 
-  // Loading indicators
   const [loadingTargets, setLoadingTargets] = useState(false);
   const [loadingTests, setLoadingTests] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync active project if changed
   useEffect(() => {
     if (activeProject && !selectedProjectId) {
       setSelectedProjectId(activeProject.id);
     }
   }, [activeProject, selectedProjectId]);
 
-  // Load Targets whenever project changes
   useEffect(() => {
     if (!selectedProjectId) {
       setTargets([]);
@@ -109,7 +93,6 @@ export function SecurityTestRunnerPage() {
       .then((res) => {
         const list = res.data || [];
         setTargets(list);
-        // Check if previously selected target is valid for this project
         if (selectedTargetId && !list.some((t) => t.id === selectedTargetId)) {
           setSelectedTargetId('');
         }
@@ -118,7 +101,6 @@ export function SecurityTestRunnerPage() {
       .finally(() => setLoadingTargets(false));
   }, [selectedProjectId, selectedTargetId]);
 
-  // Load WSTG Security Tests
   useEffect(() => {
     setLoadingTests(true);
     api.securityTests
@@ -132,10 +114,8 @@ export function SecurityTestRunnerPage() {
   const selectedTarget = targets.find((t) => t.id === selectedTargetId);
   const selectedTest = tests.find((t) => t.id === selectedTestId);
 
-  // Check if target is authorized
   const isTargetAuthorized = selectedTarget?.authorizationStatus === 'AUTHORIZED';
 
-  // Step validation
   const canProceedFromStep = (step: number) => {
     switch (step) {
       case 1:
@@ -155,14 +135,13 @@ export function SecurityTestRunnerPage() {
     }
   };
 
-  // Execution trigger
   const handleExecute = async () => {
     if (!selectedProjectId || !selectedTargetId || !selectedTestId) return;
 
     try {
       setExecuting(true);
       setExecutionError(null);
-      setCurrentStep(8); // Move to Monitor step
+      setCurrentStep(8); 
       setLogs([
         `[${new Date().toISOString()}] Initializing security assessment probe...`,
         `[${new Date().toISOString()}] Verifying active authorization token for ${selectedTarget?.url}...`,
@@ -178,7 +157,6 @@ export function SecurityTestRunnerPage() {
       const run = res.testRun;
       setExecutedRun(run);
 
-      // Append logs from execution
       const execLog = run.executionLog as any;
       if (execLog && Array.isArray(execLog.messages)) {
         setLogs((prev) => [...prev, ...execLog.messages]);
@@ -189,16 +167,14 @@ export function SecurityTestRunnerPage() {
         ]);
       }
 
-      // Fetch findings produced by this run
       try {
         const fRes = await api.findings.list(selectedProjectId, { limit: 100 });
         const runF = (fRes.data || []).filter((f) => f.testRunId === run.id);
         setRunFindings(runF);
       } catch {
-        // ignore findings fetch error
       }
 
-      setCurrentStep(9); // Step 9: Results
+      setCurrentStep(9); 
     } catch (err: any) {
       setExecutionError(formatErrorMessage(err));
       setLogs((prev) => [
@@ -225,7 +201,6 @@ export function SecurityTestRunnerPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -233,7 +208,7 @@ export function SecurityTestRunnerPage() {
               Controlled Security Test Runner
             </h1>
             <span className="px-2 py-0.5 text-xs font-mono rounded bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900">
-              OWASP WSTG v4.2
+              OWASP WSTG
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -253,7 +228,6 @@ export function SecurityTestRunnerPage() {
 
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
-      {/* 9-Step Progress Ribbon */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 overflow-x-auto shadow-xs">
         <div className="flex items-center justify-between min-w-[700px] gap-2">
           {stepsList.map((s, idx) => {
@@ -284,9 +258,7 @@ export function SecurityTestRunnerPage() {
         </div>
       </div>
 
-      {/* Step Contents */}
 
-      {/* Step 1: Select Project */}
       {currentStep === 1 && (
         <Card>
           <CardHeader
@@ -341,7 +313,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 2: Select Authorized Target */}
       {currentStep === 2 && (
         <Card>
           <CardHeader
@@ -445,7 +416,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 3: Select WSTG Security Test */}
       {currentStep === 3 && (
         <Card>
           <CardHeader
@@ -509,7 +479,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 4: Review Scope & Authorization Boundary */}
       {currentStep === 4 && (
         <Card>
           <CardHeader
@@ -594,7 +563,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 5: Review Configuration */}
       {currentStep === 5 && (
         <Card>
           <CardHeader
@@ -685,7 +653,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 6: Explicit Confirmation & Security Gate */}
       {currentStep === 6 && (
         <Card>
           <CardHeader
@@ -757,7 +724,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 7 & 8: Execute & Monitor */}
       {currentStep === 8 && (
         <Card>
           <CardHeader
@@ -795,7 +761,6 @@ export function SecurityTestRunnerPage() {
         </Card>
       )}
 
-      {/* Step 9: Results */}
       {currentStep === 9 && executedRun && (
         <Card>
           <CardHeader
@@ -824,7 +789,6 @@ export function SecurityTestRunnerPage() {
             }
           />
           <CardBody className="space-y-5">
-            {/* Run Outcome Header */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-500 block">Status</span>
@@ -855,7 +819,6 @@ export function SecurityTestRunnerPage() {
               </div>
             </div>
 
-            {/* Findings Produced */}
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Discovered Findings ({runFindings.length})
@@ -892,7 +855,6 @@ export function SecurityTestRunnerPage() {
               )}
             </div>
 
-            {/* Diagnostics Log Output */}
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Diagnostic Transcript
@@ -906,7 +868,6 @@ export function SecurityTestRunnerPage() {
               </div>
             </div>
 
-            {/* Actions */}
             <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
               <Button
                 variant="outline"

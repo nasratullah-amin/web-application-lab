@@ -69,12 +69,10 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
     },
   ];
 
-  // RBAC for audit log view (accessible to ADMIN and RESEARCHER)
   const canViewAudit = currentUser?.role === 'ADMIN' || currentUser?.role === 'RESEARCHER';
 
   return (
     <aside className="w-64 bg-slate-900 border-r border-slate-800 text-slate-300 flex flex-col h-full select-none shrink-0">
-      {/* Brand Header */}
       <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded bg-blue-600 flex items-center justify-center text-white shadow-xs">
@@ -82,7 +80,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
           </div>
           <div>
             <span className="font-semibold text-xs tracking-tight text-white block">
-              APPSEC LAB
+              WEBSEC LAB
             </span>
             <span className="text-[10px] text-slate-400 font-mono block tracking-wide">
               Security Console
@@ -100,7 +98,6 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
         )}
       </div>
 
-      {/* Active Project Scope Indicator */}
       <div className="p-3 border-b border-slate-800/80 bg-slate-950/40">
         <div className="flex items-center justify-between mb-1">
           <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400">
@@ -123,7 +120,6 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
         </div>
       </div>
 
-      {/* Navigation Sections */}
       <nav className="flex-1 px-2.5 py-3 space-y-4 overflow-y-auto">
         {navSections.map((section) => (
           <div key={section.title} className="space-y-0.5">
@@ -176,7 +172,6 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
         )}
       </nav>
 
-      {/* Current User Role Footer */}
       {currentUser && (
         <div className="p-2.5 border-t border-slate-800 bg-slate-950/40">
           <NavLink
@@ -201,6 +196,14 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
           </NavLink>
         </div>
       )}
+
+      <div className="px-3.5 py-2 border-t border-slate-800/90 bg-slate-950/80 flex items-center justify-between text-xs">
+        <span className="text-[10px] font-mono text-slate-400 tracking-wider uppercase">Developer</span>
+        <span className="font-medium text-slate-200 text-xs flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+          Nasrat Khan
+        </span>
+      </div>
     </aside>
   );
 }

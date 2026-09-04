@@ -40,14 +40,12 @@ export function TestRunDetailPage() {
       .get(runId)
       .then(async (res) => {
         setTestRun(res.testRun);
-        // Load associated findings if project is known
         if (res.testRun?.projectId) {
           try {
             const fRes = await api.findings.list(res.testRun.projectId, { limit: 100 });
             const runFindings = (fRes.data || []).filter((f) => f.testRunId === runId);
             setFindings(runFindings);
           } catch {
-            // ignore findings fetch failure
           }
         }
       })
@@ -84,7 +82,6 @@ export function TestRunDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Back Button & Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -110,9 +107,7 @@ export function TestRunDetailPage() {
         </div>
       </div>
 
-      {/* Target & Test Metadata Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Security Test Spec */}
         <Card>
           <CardHeader
             title="Test Specification"
@@ -146,7 +141,6 @@ export function TestRunDetailPage() {
           </CardBody>
         </Card>
 
-        {/* Target Details */}
         <Card>
           <CardHeader
             title="Target Environment"
@@ -189,7 +183,6 @@ export function TestRunDetailPage() {
         </Card>
       </div>
 
-      {/* Failure Error Alert if applicable */}
       {testRun.errorDetails && (
         <Alert
           type="error"
@@ -198,7 +191,6 @@ export function TestRunDetailPage() {
         />
       )}
 
-      {/* Execution Log Console */}
       <Card>
         <CardHeader
           title={
@@ -240,7 +232,6 @@ export function TestRunDetailPage() {
         </CardBody>
       </Card>
 
-      {/* Findings Produced By This Run */}
       <Card>
         <CardHeader
           title={

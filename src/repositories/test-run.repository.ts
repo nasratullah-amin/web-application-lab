@@ -32,7 +32,6 @@ export class TestRunRepository {
           data,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -47,7 +46,6 @@ export class TestRunRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.testRuns.get(id) || null;
@@ -61,7 +59,6 @@ export class TestRunRepository {
           data: data as Prisma.TestRunUncheckedUpdateInput,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -97,7 +94,6 @@ export class TestRunRepository {
         ]);
         return { testRuns, total };
       } catch {
-        // Fallback
       }
     }
 

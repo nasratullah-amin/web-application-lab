@@ -41,7 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setCurrentUser(null);
       }
     } catch {
-      // Unauthenticated or expired session
       setCurrentUser(null);
       clearSessionToken();
     } finally {

@@ -34,7 +34,6 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       const list = res?.data || [];
       setProjects(list);
 
-      // Auto-select first project if none selected or if selected is not in list
       if (list.length > 0) {
         setSelectedProjectIdState((current) => {
           const exists = list.some((p) => p.id === current);

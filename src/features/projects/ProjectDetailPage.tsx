@@ -59,7 +59,6 @@ export function ProjectDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>('targets');
 
-  // Modals
   const [createTargetOpen, setCreateTargetOpen] = useState(false);
   const [authorizingTarget, setAuthorizingTarget] = useState<Target | null>(null);
 
@@ -69,11 +68,9 @@ export function ProjectDetailPage() {
       setLoading(true);
       setError(null);
 
-      // Load project
       const projRes = await api.projects.get(projectId);
       setProject(projRes.project);
 
-      // Parallel fetch sub-resources for this project
       const [tRes, rRes, fRes, repRes, fileRes] = await Promise.allSettled([
         api.targets.list(projectId),
         api.testRuns.list(projectId, 1, 30),
@@ -123,7 +120,6 @@ export function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Back and Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -183,7 +179,6 @@ export function ProjectDetailPage() {
         </p>
       )}
 
-      {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div
           onClick={() => setActiveTab('targets')}
@@ -271,9 +266,7 @@ export function ProjectDetailPage() {
         </div>
       </div>
 
-      {/* Tabs View */}
       <div>
-        {/* Tab 1: Scope Targets */}
         {activeTab === 'targets' && (
           <Card>
             <CardHeader
@@ -369,7 +362,6 @@ export function ProjectDetailPage() {
           </Card>
         )}
 
-        {/* Tab 2: Test Runs */}
         {activeTab === 'runs' && (
           <Card>
             <CardHeader
@@ -453,7 +445,6 @@ export function ProjectDetailPage() {
           </Card>
         )}
 
-        {/* Tab 3: Findings */}
         {activeTab === 'findings' && (
           <Card>
             <CardHeader
@@ -530,7 +521,6 @@ export function ProjectDetailPage() {
           </Card>
         )}
 
-        {/* Tab 4: Reports */}
         {activeTab === 'reports' && (
           <Card>
             <CardHeader
@@ -596,7 +586,6 @@ export function ProjectDetailPage() {
           </Card>
         )}
 
-        {/* Tab 5: Evidence Files */}
         {activeTab === 'files' && (
           <Card>
             <CardHeader
@@ -660,7 +649,6 @@ export function ProjectDetailPage() {
         )}
       </div>
 
-      {/* Create Target Modal */}
       {createTargetOpen && (
         <CreateTargetModal
           projectId={project.id}
@@ -673,7 +661,6 @@ export function ProjectDetailPage() {
         />
       )}
 
-      {/* Authorize Target Modal */}
       {authorizingTarget && (
         <AuthorizeTargetModal
           target={authorizingTarget}

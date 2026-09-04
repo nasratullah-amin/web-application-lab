@@ -12,7 +12,6 @@ import { isDatabaseConnected } from '../database/prisma';
 
 const router = Router();
 
-// Health Check Endpoint
 router.get('/health', (req, res) => {
   const connected = isDatabaseConnected();
   res.json({
@@ -28,7 +27,6 @@ router.get('/health', (req, res) => {
   });
 });
 
-// Mount Subrouters
 router.use('/auth', authRoutes);
 router.use('/projects', projectRoutes);
 router.use('/targets', targetRoutes);
@@ -39,13 +37,10 @@ router.use('/reports', reportRoutes);
 router.use('/audit-logs', auditRoutes);
 router.use('/files', fileRoutes);
 
-// Safe Lab Target Simulation Endpoint (Designed for ethical lab testing of WSTG checks)
 router.all('/lab/target-app*', (req, res) => {
-  // Set some intentional lab indicators for security auditing demonstrations
   res.setHeader('Server', 'Apache/2.4.41 (Ubuntu)');
   res.setHeader('X-Powered-By', 'Express/4.18.2');
   res.cookie('lab_session', 'demo_session_token_12345', {
-    // Missing HttpOnly on purpose for lab demonstration
     secure: false,
   });
 
@@ -70,7 +65,6 @@ router.all('/lab/target-app*', (req, res) => {
     return;
   }
 
-  // Permissive CORS demonstration on evil origin
   const origin = req.headers.origin;
   if (origin === 'https://evil-attacker.example.com') {
     res.setHeader('Access-Control-Allow-Origin', origin);

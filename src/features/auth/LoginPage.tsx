@@ -16,7 +16,6 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // If already logged in, redirect declaratively
   if (currentUser) {
     const from = (location.state as any)?.from?.pathname || '/dashboard';
     return <Navigate to={from} replace />;
@@ -57,10 +56,10 @@ export function LoginPage() {
           </div>
         </div>
         <h1 className="text-center text-xl font-bold tracking-tight text-white">
-          AppSec Research &amp; Testing Lab
+          WebSec Research &amp; Testing Lab
         </h1>
         <p className="mt-1 text-center text-xs text-slate-400">
-          Enterprise Security Verification &amp; Vulnerability Assessment Platform
+          Web Security Verification &amp; Vulnerability Assessment Platform
         </p>
       </div>
 
@@ -79,9 +78,9 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
-                Security Identity / Email
+                Email
               </label>
               <div className="relative rounded">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
@@ -94,7 +93,6 @@ export function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="analyst@lab.internal"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -103,7 +101,7 @@ export function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
                 Password
               </label>
@@ -118,7 +116,6 @@ export function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -134,10 +131,9 @@ export function LoginPage() {
             </Button>
           </form>
 
-          {/* Seed Accounts for testing */}
           <div className="mt-6 pt-5 border-t border-slate-800">
             <span className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              Seeded Laboratory Accounts
+              Laboratory Accounts
             </span>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -170,6 +166,12 @@ export function LoginPage() {
               Register new researcher
             </Link>
           </div>
+        </div>
+
+        <div className="mt-6 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+          <span>WEBSEC LAB</span>
+          <span>&bull;</span>
+          <span>Developer: <strong className="text-slate-300 font-medium">Nasrat Khan</strong></span>
         </div>
       </div>
     </div>

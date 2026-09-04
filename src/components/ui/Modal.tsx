@@ -58,7 +58,6 @@ export function Modal({
       aria-labelledby="modal-headline"
       className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
     >
-      {/* Dimmed Backdrop */}
       <div
         ref={overlayRef}
         onClick={onClose}
@@ -66,11 +65,9 @@ export function Modal({
         aria-hidden="true"
       />
 
-      {/* Dialog Box */}
       <div
         className={`relative w-full ${maxWidthClasses} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl z-10 overflow-hidden flex flex-col max-h-[90vh]`}
       >
-        {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
           <div>
             <h2 id="modal-headline" className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -89,10 +86,8 @@ export function Modal({
           </button>
         </div>
 
-        {/* Content Body */}
         <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
 
-        {/* Footer */}
         {footer && (
           <div className="px-6 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
             {footer}

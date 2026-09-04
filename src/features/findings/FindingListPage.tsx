@@ -33,12 +33,10 @@ export function FindingListPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Filters
   const [selectedSeverity, setSelectedSeverity] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Status Modal
   const [statusModalFinding, setStatusModalFinding] = useState<Finding | null>(null);
 
   const loadFindings = useCallback(async () => {
@@ -68,7 +66,6 @@ export function FindingListPage() {
     loadFindings();
   }, [loadFindings]);
 
-  // Client-side search query
   const filteredFindings = findings.filter((f) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
@@ -96,7 +93,6 @@ export function FindingListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -136,7 +132,6 @@ export function FindingListPage() {
 
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
-      {/* Filter Controls */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -152,7 +147,6 @@ export function FindingListPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Severity filter */}
           <select
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
@@ -166,7 +160,6 @@ export function FindingListPage() {
             <option value="INFORMATIONAL">Informational</option>
           </select>
 
-          {/* Status filter */}
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
@@ -182,7 +175,6 @@ export function FindingListPage() {
         </div>
       </div>
 
-      {/* Findings Table */}
       {loading ? (
         <SkeletonTable rows={5} cols={6} />
       ) : filteredFindings.length === 0 ? (
@@ -286,7 +278,6 @@ export function FindingListPage() {
         </Card>
       )}
 
-      {/* Status Update Modal */}
       <UpdateFindingStatusModal
         finding={statusModalFinding}
         isOpen={!!statusModalFinding}

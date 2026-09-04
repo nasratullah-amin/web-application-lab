@@ -45,9 +45,7 @@ describe('CORS Forensic Verification', () => {
       .set('Host', 'web-application-security-lab.onrender.com')
       .set('Origin', 'https://web-application-security-lab.onzender.com');
 
-    // Must not crash or return 500 INTERNAL_SERVER_ERROR
     expect(res.status).not.toBe(500);
-    // Disallowed origin should NOT have Access-Control-Allow-Origin header
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 

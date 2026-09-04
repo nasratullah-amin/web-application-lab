@@ -68,7 +68,6 @@ export function AuditLogPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -165,7 +164,6 @@ export function AuditLogPage() {
             </TableBody>
           </TableWrapper>
 
-          {/* Expanded Metadata Preview */}
           {selectedLog && (
             <div className="p-4 bg-slate-950 border-t border-slate-800 text-xs font-mono text-slate-200">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 text-slate-400">

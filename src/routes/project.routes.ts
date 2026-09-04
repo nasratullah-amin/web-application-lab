@@ -27,7 +27,6 @@ import {
 
 const router = Router();
 
-// Project CRUD
 router.get('/', requireAuth, validateQuery(paginationSchema), (req, res, next) =>
   projectController.list(req, res, next)
 );
@@ -61,7 +60,6 @@ router.delete(
   (req, res, next) => projectController.delete(req, res, next)
 );
 
-// Nested Targets in Project
 router.get('/:projectId/targets', requireAuth, (req, res, next) =>
   targetController.list(req, res, next)
 );
@@ -74,7 +72,6 @@ router.post(
   (req, res, next) => targetController.create(req, res, next)
 );
 
-// Nested Test Runs in Project
 router.get('/:projectId/test-runs', requireAuth, (req, res, next) =>
   testRunController.list(req, res, next)
 );
@@ -87,7 +84,6 @@ router.post(
   (req, res, next) => testRunController.create(req, res, next)
 );
 
-// Nested Findings in Project
 router.get(
   '/:projectId/findings',
   requireAuth,
@@ -103,7 +99,6 @@ router.post(
   (req, res, next) => findingController.create(req, res, next)
 );
 
-// Nested Reports in Project
 router.get('/:projectId/reports', requireAuth, (req, res, next) =>
   reportController.list(req, res, next)
 );
@@ -116,7 +111,6 @@ router.post(
   (req, res, next) => reportController.create(req, res, next)
 );
 
-// Nested Files in Project
 router.get('/:projectId/files', requireAuth, (req, res, next) =>
   fileController.list(req, res, next)
 );

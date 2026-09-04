@@ -125,7 +125,6 @@ export function EvidenceFilesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -155,7 +154,6 @@ export function EvidenceFilesPage() {
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
       {success && <Alert type="success" message={success} onClose={() => setSuccess(null)} />}
 
-      {/* Drag and Drop / Manual Selection Upload Box */}
       <Card>
         <CardBody className="p-6">
           <div
@@ -192,7 +190,6 @@ export function EvidenceFilesPage() {
         </CardBody>
       </Card>
 
-      {/* Evidence Files List */}
       {loading ? (
         <SkeletonTable rows={3} cols={5} />
       ) : files.length === 0 ? (

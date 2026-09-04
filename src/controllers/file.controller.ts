@@ -35,7 +35,6 @@ export class FileController {
     try {
       const { asset, absolutePath } = await fileService.getFileAsset(req.user!, req.params.id);
 
-      // Safe download headers to prevent inline browser execution of untrusted files
       res.setHeader('Content-Type', asset.mimeType || 'application/octet-stream');
       res.setHeader(
         'Content-Disposition',

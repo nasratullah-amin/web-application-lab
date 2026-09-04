@@ -15,7 +15,6 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
   'application/json': '.json',
 };
 
-// Ensure uploads folder exists safely
 const uploadDirectory = path.resolve(process.cwd(), env.UPLOAD_DIR);
 if (!fs.existsSync(uploadDirectory)) {
   try {
@@ -28,7 +27,6 @@ const storage = multer.diskStorage({
     cb(null, uploadDirectory);
   },
   filename: (req, file, cb) => {
-    // Never trust client filename! Generate random UUID storage key
     const ext = ALLOWED_MIME_TYPES[file.mimetype] || '.bin';
     const storageKey = `${crypto.randomUUID()}${ext}`;
     cb(null, storageKey);
@@ -36,7 +34,6 @@ const storage = multer.diskStorage({
 });
 
 function fileFilter(req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) {
-  // Disallow executable extensions or unknown MIME types
   const lowerMime = file.mimetype.toLowerCase();
   if (!ALLOWED_MIME_TYPES[lowerMime]) {
     return cb(
@@ -44,7 +41,6 @@ function fileFilter(req: Request, file: Express.Multer.File, cb: multer.FileFilt
     );
   }
 
-  // Double check file extension from original name does not contain traversal
   const rawExt = path.extname(file.originalname).toLowerCase();
   const dangerousExts = ['.exe', '.sh', '.bat', '.cmd', '.php', '.phtml', '.py', '.js', '.ts', '.vbs', '.dll'];
   if (dangerousExts.includes(rawExt)) {
@@ -57,7 +53,7 @@ function fileFilter(req: Request, file: Express.Multer.File, cb: multer.FileFilt
 export const evidenceUploadMiddleware = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 5 * 1024 * 1024,
     files: 1,
   },
   fileFilter: fileFilter as any,

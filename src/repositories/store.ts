@@ -46,7 +46,6 @@ export const memoryDb: InMemoryDbState = {
 };
 
 export function seedInMemoryDb(): void {
-  // Clear existing
   memoryDb.users.clear();
   memoryDb.sessions.clear();
   memoryDb.projects.clear();
@@ -58,7 +57,6 @@ export function seedInMemoryDb(): void {
   memoryDb.auditLogs = [];
   memoryDb.fileAssets.clear();
 
-  // Populate Security Tests
   for (const test of DEFAULT_SECURITY_TESTS) {
     memoryDb.securityTests.set(test.id, {
       ...test,
@@ -66,7 +64,6 @@ export function seedInMemoryDb(): void {
     });
   }
 
-  // Populate Default Users
   const adminId = 'u-admin-0000-0000-000000000001';
   const researcherId = 'u-researcher-0000-0000-000000000002';
   const analystId = 'u-analyst-0000-0000-000000000003';
@@ -108,12 +105,11 @@ export function seedInMemoryDb(): void {
     updatedAt: new Date(),
   });
 
-  // Populate Demo Project and Target
   const demoProjectId = 'p-demo-0000-0000-000000000001';
   memoryDb.projects.set(demoProjectId, {
     id: demoProjectId,
     ownerId: adminId,
-    name: 'Enterprise Security Assessment',
+    name: 'Advanced Security Assessment',
     description: 'Automated vulnerability baseline testing and compliance verification lab.',
     status: ProjectStatus.ACTIVE,
     createdAt: new Date(),
@@ -135,5 +131,4 @@ export function seedInMemoryDb(): void {
   });
 }
 
-// Auto-seed in-memory store once on startup
 seedInMemoryDb();

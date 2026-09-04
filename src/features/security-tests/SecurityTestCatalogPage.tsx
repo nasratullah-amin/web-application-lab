@@ -35,7 +35,6 @@ export function SecurityTestCatalogPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal
   const [activeTestToExecute, setActiveTestToExecute] = useState<SecurityTest | null>(null);
 
   useEffect(() => {
@@ -52,7 +51,6 @@ export function SecurityTestCatalogPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Filter tests
   const filteredTests = tests.filter((test) => {
     const matchesCategory =
       selectedCategory === 'ALL' || test.category.toLowerCase() === selectedCategory.toLowerCase();
@@ -74,7 +72,6 @@ export function SecurityTestCatalogPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -82,7 +79,7 @@ export function SecurityTestCatalogPage() {
               WSTG Security Test Catalog
             </h1>
             <span className="px-2 py-0.5 text-xs font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-              OWASP v4.2 Standard
+              OWASP Standard
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -102,7 +99,6 @@ export function SecurityTestCatalogPage() {
         </div>
       )}
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -133,7 +129,6 @@ export function SecurityTestCatalogPage() {
         </div>
       </div>
 
-      {/* Tests Grid */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -200,7 +195,6 @@ export function SecurityTestCatalogPage() {
         </div>
       )}
 
-      {/* Execution Modal */}
       <ExecuteTestModal
         test={activeTestToExecute}
         defaultTargetId={defaultTargetId}

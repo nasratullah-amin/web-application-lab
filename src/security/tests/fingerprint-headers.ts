@@ -38,7 +38,6 @@ export async function runFingerprintTest(
     for (const h of leakHeaders) {
       if (headers[h]) {
         const val = headers[h];
-        // If version number is disclosed
         const hasVersion = /\d+\.\d+/.test(val);
         findings.push({
           title: `Server Technology Banner Disclosure (${h}: ${val})`,

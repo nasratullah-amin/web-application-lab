@@ -28,11 +28,9 @@ export function ProfileSettingsPage() {
   const { currentUser, logout, checkSession } = useAuth();
   const { theme, setTheme, actualTheme } = useTheme();
 
-  // Profile state
   const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
   const [nameLoading, setNameLoading] = useState(false);
 
-  // Password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -101,7 +99,6 @@ export function ProfileSettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Page Header */}
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Account &amp; Security Settings
@@ -114,7 +111,6 @@ export function ProfileSettingsPage() {
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
       {success && <Alert type="success" message={success} onClose={() => setSuccess(null)} />}
 
-      {/* 1. Identity Section */}
       <Card>
         <CardHeader
           title="1. Identity &amp; Profile"
@@ -192,7 +188,6 @@ export function ProfileSettingsPage() {
         </CardBody>
       </Card>
 
-      {/* 2. Authentication & Security Section */}
       <Card>
         <CardHeader
           title="2. Authentication &amp; Credentials"
@@ -292,7 +287,6 @@ export function ProfileSettingsPage() {
         </CardBody>
       </Card>
 
-      {/* 3. Appearance Section */}
       <Card>
         <CardHeader
           title="3. Interface Appearance"
@@ -342,7 +336,6 @@ export function ProfileSettingsPage() {
         </CardBody>
       </Card>
 
-      {/* 4. Active Sessions & Security Guardrails Section */}
       <Card>
         <CardHeader
           title="4. Active Sessions &amp; Access Controls"
@@ -379,7 +372,6 @@ export function ProfileSettingsPage() {
         </CardBody>
       </Card>
 
-      {/* 5. Role Governance Section */}
       <Card>
         <CardHeader
           title="5. Role Permissions &amp; Capabilities"
@@ -448,6 +440,43 @@ export function ProfileSettingsPage() {
                 {currentUser.role === 'ADMIN' || currentUser.role === 'RESEARCHER'
                   ? 'Granted'
                   : 'Restricted to Admin/Researcher'}
+              </span>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="5. System & Developer Information"
+          description="Application build, engineering attribution, and environment specifications"
+        />
+        <CardBody className="p-0">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
+            <div className="px-5 py-3 flex items-center justify-between">
+              <div>
+                <span className="font-semibold text-slate-800 dark:text-slate-200 block">
+                  Lead Developer
+                </span>
+                <span className="text-slate-500 text-[11px]">
+                  Software engineer and security researcher
+                </span>
+              </div>
+              <span className="font-medium text-slate-900 dark:text-slate-100 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 px-2.5 py-1 rounded">
+                Nasrat Khan
+              </span>
+            </div>
+            <div className="px-5 py-3 flex items-center justify-between">
+              <div>
+                <span className="font-semibold text-slate-800 dark:text-slate-200 block">
+                  Application Platform
+                </span>
+                <span className="text-slate-500 text-[11px]">
+                  WebSec Research &amp; Testing Lab
+                </span>
+              </div>
+              <span className="font-mono text-slate-600 dark:text-slate-400">
+                WEBSEC LAB
               </span>
             </div>
           </div>

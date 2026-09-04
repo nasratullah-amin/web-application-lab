@@ -8,7 +8,6 @@ export class AuditService {
     page = 1,
     limit = 25
   ): Promise<PaginatedResult<AuditLog>> {
-    // Only ADMIN or users with audit:read can view audit logs
     if (user.role !== 'ADMIN' && !user.permissions.includes('audit:read')) {
       throw new Error('FORBIDDEN_RESOURCE');
     }

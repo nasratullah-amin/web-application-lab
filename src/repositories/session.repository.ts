@@ -29,7 +29,6 @@ export class SessionRepository {
           data,
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -46,7 +45,6 @@ export class SessionRepository {
         });
         if (found) return found;
       } catch {
-        // Fallback
       }
     }
 
@@ -72,7 +70,6 @@ export class SessionRepository {
         });
         return;
       } catch {
-        // Fallback
       }
     }
 
@@ -91,7 +88,6 @@ export class SessionRepository {
         });
         return;
       } catch {
-        // Fallback
       }
     }
 
@@ -110,7 +106,6 @@ export class SessionRepository {
         });
         return;
       } catch {
-        // Fallback
       }
     }
 

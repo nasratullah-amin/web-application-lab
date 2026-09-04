@@ -101,9 +101,9 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="displayName"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
-                Full Name / Handle
+                Name
               </label>
               <div className="relative rounded">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
@@ -115,7 +115,6 @@ export function RegisterPage() {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Alex Rivera"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -124,9 +123,9 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-email"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
-                Email Address
+                Email
               </label>
               <div className="relative rounded">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
@@ -139,7 +138,6 @@ export function RegisterPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex.rivera@lab.internal"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -148,7 +146,7 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-password"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
                 Password
               </label>
@@ -163,7 +161,6 @@ export function RegisterPage() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -175,7 +172,7 @@ export function RegisterPage() {
             <div>
               <label
                 htmlFor="confirm-password"
-                className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1"
+                className="block text-xs font-medium text-slate-300 mb-1"
               >
                 Confirm Password
               </label>
@@ -190,7 +187,6 @@ export function RegisterPage() {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
               </div>
@@ -212,6 +208,12 @@ export function RegisterPage() {
               Sign in here
             </Link>
           </div>
+        </div>
+
+        <div className="mt-6 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+          <span>WEBSEC LAB</span>
+          <span>&bull;</span>
+          <span>Developer: <strong className="text-slate-300 font-medium">Nasrat Khan</strong></span>
         </div>
       </div>
     </div>

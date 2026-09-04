@@ -30,7 +30,6 @@ export async function runCorsPolicyTest(
 
       log.push(`[WSTG-CONF-08] Origin "${origin}": ACAO="${acao || 'none'}", ACAC="${acac || 'none'}"`);
 
-      // 1. Insecure Arbitrary Origin Reflection + Allow Credentials
       if (acao === origin && acac?.toLowerCase() === 'true') {
         findings.push({
           title: `Permissive CORS Policy with Credentials Reflection (${origin})`,
@@ -65,7 +64,6 @@ export async function runCorsPolicyTest(
         log.push(`[WSTG-CONF-08] Finding: Arbitrary origin reflected with credentials (${origin})`);
       }
 
-      // 2. Null origin reflection with credentials
       if (origin === 'null' && acao === 'null' && acac?.toLowerCase() === 'true') {
         findings.push({
           title: 'CORS "null" Origin Allowed with Credentials',

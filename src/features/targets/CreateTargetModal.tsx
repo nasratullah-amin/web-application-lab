@@ -31,7 +31,6 @@ export function CreateTargetModal({ isOpen, projectId, onClose, onSuccess }: Cre
     }
 
     try {
-      // Validate URL format
       new URL(url.trim());
     } catch {
       setError('Target URL must be a valid HTTP or HTTPS address.');

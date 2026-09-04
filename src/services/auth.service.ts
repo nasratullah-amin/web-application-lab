@@ -87,7 +87,6 @@ export class AuthService {
   ): Promise<{ user: AuthenticatedUser; sessionToken: string }> {
     const user = await userRepository.findByEmail(email);
 
-    // Generic error to prevent user enumeration
     if (!user) {
       await auditRepository.log({
         action: 'auth:login:failure',
@@ -132,7 +131,6 @@ export class AuthService {
       throw new Error('INVALID_CREDENTIALS');
     }
 
-    // Session rotation on successful login
     const rawToken = generateSessionToken();
     const tokenHash = hashSessionToken(rawToken);
     const expiresAt = new Date(Date.now() + env.SESSION_MAX_AGE_MS);
@@ -218,7 +216,6 @@ export class AuthService {
     const newHash = await hashPassword(newPass);
     await userRepository.update(user.id, { passwordHash: newHash });
 
-    // Invalidate all existing sessions on password change for security
     await sessionRepository.revokeAllForUser(user.id);
 
     await auditRepository.log({

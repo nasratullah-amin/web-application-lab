@@ -11,7 +11,6 @@ export class SecurityTestRepository {
           orderBy: { id: 'asc' },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -29,7 +28,6 @@ export class SecurityTestRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.securityTests.get(id) || null;
@@ -42,7 +40,6 @@ export class SecurityTestRepository {
           where: { wstgId },
         });
       } catch {
-        // Fallback
       }
     }
     for (const test of memoryDb.securityTests.values()) {

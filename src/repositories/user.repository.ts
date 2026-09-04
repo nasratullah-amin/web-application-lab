@@ -12,7 +12,6 @@ export class UserRepository {
           where: { email: normalized },
         });
       } catch {
-        // Fallback to memoryDb if db transient error
       }
     }
     for (const user of memoryDb.users.values()) {
@@ -30,7 +29,6 @@ export class UserRepository {
           where: { id },
         });
       } catch {
-        // Fallback
       }
     }
     return memoryDb.users.get(id) || null;
@@ -59,7 +57,6 @@ export class UserRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -78,7 +75,6 @@ export class UserRepository {
           },
         });
       } catch {
-        // Fallback
       }
     }
 
@@ -109,7 +105,6 @@ export class UserRepository {
         ]);
         return { users, total };
       } catch {
-        // Fallback
       }
     }
 

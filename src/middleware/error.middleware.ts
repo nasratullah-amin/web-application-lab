@@ -21,12 +21,10 @@ export function errorHandler(
   res: Response,
   next: NextFunction
 ): void {
-  // If response has already started streaming, delegate to default express handler
   if (res.headersSent) {
     return next(err);
   }
 
-  // Handle explicit AppError instances
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: {
@@ -38,7 +36,6 @@ export function errorHandler(
     return;
   }
 
-  // Handle password policy violations
   if (err.message && err.message.startsWith('Password does not meet policy:')) {
     res.status(400).json({
       error: {
@@ -49,7 +46,6 @@ export function errorHandler(
     return;
   }
 
-  // Handle common business logic error messages thrown by services
   const knownErrors: Record<string, { status: number; code: string; message: string }> = {
     PROJECT_NOT_FOUND: { status: 404, code: 'NOT_FOUND', message: 'Requested project was not found.' },
     TARGET_NOT_FOUND: { status: 404, code: 'NOT_FOUND', message: 'Requested target was not found.' },
@@ -78,7 +74,6 @@ export function errorHandler(
     return;
   }
 
-  // Generic 500 fallback - NEVER expose stack traces or internal DB details in production!
   const isProd = env.NODE_ENV === 'production';
   console.error('[Internal Error]:', err.stack || err.message || err);
 

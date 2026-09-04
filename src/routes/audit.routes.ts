@@ -8,7 +8,6 @@ import { paginationSchema } from '../validators';
 
 const router = Router();
 
-// Only ADMIN or RESEARCHER can access audit logs
 router.get(
   '/',
   requireAuth,
