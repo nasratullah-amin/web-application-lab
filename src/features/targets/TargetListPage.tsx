@@ -22,6 +22,7 @@ import { TableWrapper, TableHead, TableBody, TableRow, TableCell, TableHeaderCel
 import { AuthorizationBadge } from '../../components/ui/Badge';
 import { CreateTargetModal } from './CreateTargetModal';
 import { AuthorizeTargetModal } from './AuthorizeTargetModal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Alert } from '../../components/ui/Alert';
 import { SkeletonTable } from '../../components/feedback/LoadingSkeleton';
@@ -42,6 +43,7 @@ export function TargetListPage() {
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [targetToAuthorize, setTargetToAuthorize] = useState<Target | null>(null);
+  const [targetToDelete, setTargetToDelete] = useState<Target | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const canManage = currentUser?.role === 'ADMIN' || currentUser?.role === 'RESEARCHER';
@@ -69,16 +71,18 @@ export function TargetListPage() {
     loadTargets();
   }, [loadTargets]);
 
-  const handleDelete = async (targetId: string, name: string) => {
-    if (!window.confirm(`Are you sure you want to remove target "${name}"? Past test runs and findings will be preserved.`)) {
-      return;
-    }
+  const handleDelete = (target: Target) => {
+    setTargetToDelete(target);
+  };
 
+  const handleConfirmDelete = async () => {
+    if (!targetToDelete) return;
     try {
-      setDeletingId(targetId);
+      setDeletingId(targetToDelete.id);
       setError(null);
-      await api.targets.delete(targetId);
-      setSuccess(`Target "${name}" removed from scope.`);
+      await api.targets.delete(targetToDelete.id);
+      setSuccess(`Target "${targetToDelete.name}" removed from scope.`);
+      setTargetToDelete(null);
       await loadTargets();
     } catch (err) {
       setError(formatErrorMessage(err));
@@ -238,7 +242,7 @@ export function TargetListPage() {
                           variant="ghost"
                           size="sm"
                           loading={deletingId === target.id}
-                          onClick={() => handleDelete(target.id, target.name)}
+                          onClick={() => handleDelete(target)}
                           className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5"
                           aria-label="Delete target"
                         >
@@ -266,6 +270,17 @@ export function TargetListPage() {
         isOpen={!!targetToAuthorize}
         onClose={() => setTargetToAuthorize(null)}
         onSuccess={() => loadTargets()}
+      />
+
+      <ConfirmModal
+        isOpen={!!targetToDelete}
+        onClose={() => setTargetToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Remove Assessment Target"
+        message={`Are you sure you want to remove target "${targetToDelete?.name}"? Past test runs and findings will be preserved.`}
+        confirmText="Remove Target"
+        loading={!!deletingId}
+        isDestructive={true}
       />
     </div>
   );

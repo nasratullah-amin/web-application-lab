@@ -86,6 +86,7 @@ export function getSeverityClasses(severity: SeverityLevel): {
         dot: 'bg-blue-500 dark:bg-blue-400',
       };
     case 'INFORMATIONAL':
+    case 'INFO':
     default:
       return {
         bg: 'bg-slate-100 dark:bg-slate-800/60',

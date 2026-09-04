@@ -96,16 +96,17 @@ export function DashboardPage() {
   const authorizedTargets = targets.filter((t) => t.authorizationStatus === 'AUTHORIZED').length;
   const pendingTargets = targets.filter((t) => t.authorizationStatus === 'PENDING').length;
 
-  const severityCounts: Record<SeverityLevel, number> = {
+  const severityCounts: Record<string, number> = {
     CRITICAL: 0,
     HIGH: 0,
     MEDIUM: 0,
     LOW: 0,
-    INFORMATIONAL: 0,
+    INFO: 0,
   };
   findings.forEach((f) => {
-    if (severityCounts[f.severity] !== undefined) {
-      severityCounts[f.severity]++;
+    const key = f.severity === 'INFORMATIONAL' ? 'INFO' : f.severity;
+    if (severityCounts[key] !== undefined) {
+      severityCounts[key]++;
     }
   });
 
@@ -114,7 +115,7 @@ export function DashboardPage() {
     { name: 'High', count: severityCounts.HIGH, fill: '#ea580c' },
     { name: 'Medium', count: severityCounts.MEDIUM, fill: '#d97706' },
     { name: 'Low', count: severityCounts.LOW, fill: '#2563eb' },
-    { name: 'Info', count: severityCounts.INFORMATIONAL, fill: '#64748b' },
+    { name: 'Info', count: severityCounts.INFO, fill: '#64748b' },
   ];
 
   const totalFindings = findings.length;

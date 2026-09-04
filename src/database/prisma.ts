@@ -15,6 +15,12 @@ const noOp = {
   deleteMany: async () => ({ count: 0 }),
   count: async () => 0,
   upsert: async (d: any) => d?.create ?? {},
+  $queryRawUnsafe: async () => [],
+  $queryRaw: async () => [],
+  $executeRawUnsafe: async () => 0,
+  $executeRaw: async () => 0,
+  $connect: async () => {},
+  $disconnect: async () => {},
 };
 
 export function getPrismaClient(): PrismaClient {
@@ -44,7 +50,7 @@ export async function checkDatabaseConnection(): Promise<{ connected: boolean; l
     const client = getPrismaClient();
     const queryPromise = client.$queryRawUnsafe('SELECT 1');
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Connection timeout to PostgreSQL')), 2500)
+      setTimeout(() => reject(new Error('Connection timeout to PostgreSQL')), 1000)
     );
     await Promise.race([queryPromise, timeoutPromise]);
     isConnected = true;

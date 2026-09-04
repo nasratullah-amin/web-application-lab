@@ -58,7 +58,13 @@ export function isOriginAllowed(origin: string | undefined, reqHost?: string): b
     }
 
     if (env.NODE_ENV !== 'production') {
-      if (originUrl.hostname === 'localhost' || originUrl.hostname === '127.0.0.1') {
+      if (
+        originUrl.hostname === 'localhost' ||
+        originUrl.hostname === '127.0.0.1' ||
+        originUrl.hostname.endsWith('.run.app') ||
+        originUrl.hostname.endsWith('.google.com') ||
+        originUrl.hostname.endsWith('googleusercontent.com')
+      ) {
         return true;
       }
     }

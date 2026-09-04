@@ -21,6 +21,7 @@ import { SkeletonTable } from '../../components/feedback/LoadingSkeleton';
 import { formatDate, formatBytes } from '../../lib/formatting';
 import { formatErrorMessage } from '../../lib/errors';
 import { Alert } from '../../components/ui/Alert';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 export function EvidenceFilesPage() {
   const { activeProject } = useProjects();
@@ -34,6 +35,7 @@ export function EvidenceFilesPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [fileToDelete, setFileToDelete] = useState<FileAsset | null>(null);
 
   const loadFiles = useCallback(async () => {
     if (!activeProject) {
@@ -75,15 +77,18 @@ export function EvidenceFilesPage() {
     }
   };
 
-  const handleDeleteFile = async (assetId: string, filename: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete "${filename}"?`)) {
-      return;
-    }
+  const handleDeleteFile = (asset: FileAsset) => {
+    setFileToDelete(asset);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!fileToDelete) return;
     try {
-      setDeletingId(assetId);
+      setDeletingId(fileToDelete.id);
       setError(null);
-      await api.files.delete(assetId);
-      setSuccess(`File "${filename}" deleted.`);
+      await api.files.delete(fileToDelete.id);
+      setSuccess(`File "${fileToDelete.originalFilename}" deleted.`);
+      setFileToDelete(null);
       await loadFiles();
     } catch (err) {
       setError(formatErrorMessage(err));
@@ -248,7 +253,7 @@ export function EvidenceFilesPage() {
                     </a>
                     <button
                       type="button"
-                      onClick={() => handleDeleteFile(asset.id, asset.originalFilename)}
+                      onClick={() => handleDeleteFile(asset)}
                       disabled={deletingId === asset.id}
                       className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 font-medium hover:underline p-1 disabled:opacity-50"
                     >
@@ -262,6 +267,17 @@ export function EvidenceFilesPage() {
           </TableWrapper>
         </Card>
       )}
+
+      <ConfirmModal
+        isOpen={!!fileToDelete}
+        onClose={() => setFileToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Evidence File"
+        message={`Are you sure you want to permanently delete evidence file "${fileToDelete?.originalFilename}"? This action cannot be undone.`}
+        confirmText="Delete File"
+        loading={!!deletingId}
+        isDestructive={true}
+      />
     </div>
   );
 }

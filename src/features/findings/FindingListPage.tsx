@@ -9,6 +9,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Tag,
+  Plus,
 } from 'lucide-react';
 import { useProjects } from '../../context/ProjectContext';
 import { api } from '../../lib/api';
@@ -18,6 +19,7 @@ import { Button } from '../../components/ui/Button';
 import { TableWrapper, TableHead, TableBody, TableRow, TableCell, TableHeaderCell } from '../../components/ui/Table';
 import { SeverityBadge, StatusBadge } from '../../components/ui/Badge';
 import { UpdateFindingStatusModal } from './UpdateFindingStatusModal';
+import { CreateFindingModal } from './CreateFindingModal';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { SkeletonTable } from '../../components/feedback/LoadingSkeleton';
 import { formatDate } from '../../lib/formatting';
@@ -38,6 +40,7 @@ export function FindingListPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [statusModalFinding, setStatusModalFinding] = useState<Finding | null>(null);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const loadFindings = useCallback(async () => {
     if (!activeProject) {
@@ -117,6 +120,15 @@ export function FindingListPage() {
             icon={<RefreshCw className="w-3.5 h-3.5" />}
           >
             Refresh
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setCreateModalOpen(true)}
+            icon={<Plus className="w-3.5 h-3.5" />}
+          >
+            Record Finding
           </Button>
 
           <Button
@@ -286,6 +298,17 @@ export function FindingListPage() {
           setFindings((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
         }}
       />
+
+      {activeProject && (
+        <CreateFindingModal
+          isOpen={createModalOpen}
+          projectId={activeProject.id}
+          onClose={() => setCreateModalOpen(false)}
+          onSuccess={(newFinding) => {
+            setFindings((prev) => [newFinding, ...prev]);
+          }}
+        />
+      )}
     </div>
   );
 }

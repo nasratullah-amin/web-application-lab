@@ -47,7 +47,7 @@ export interface Target {
   updatedAt?: string;
 }
 
-export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
+export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL' | 'INFO';
 export type ExecutionPolicy = 'SAFE_PASSIVE' | 'SAFE_ACTIVE_PROBE';
 
 export interface SecurityTest {

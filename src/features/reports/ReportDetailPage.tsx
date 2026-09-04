@@ -15,6 +15,7 @@ import { SecurityReport } from '../../types/frontend';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Alert } from '../../components/ui/Alert';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { formatDate } from '../../lib/formatting';
 import { formatErrorMessage } from '../../lib/errors';
 
@@ -27,6 +28,7 @@ export function ReportDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   useEffect(() => {
     if (!reportId) return;
@@ -38,14 +40,12 @@ export function ReportDetailPage() {
       .finally(() => setLoading(false));
   }, [reportId]);
 
-  const handleDelete = async () => {
+  const handleConfirmDelete = async () => {
     if (!report) return;
-    if (!window.confirm(`Are you sure you want to permanently delete report "${report.title}"?`)) {
-      return;
-    }
     try {
       setDeleting(true);
       await api.reports.delete(report.id);
+      setDeleteModalOpen(false);
       navigate('/reports');
     } catch (err) {
       setError(formatErrorMessage(err));
@@ -152,7 +152,7 @@ export function ReportDetailPage() {
             id="deleteReportBtn"
             variant="danger"
             size="sm"
-            onClick={handleDelete}
+            onClick={() => setDeleteModalOpen(true)}
             loading={deleting}
             icon={<Trash2 className="w-3.5 h-3.5" />}
           >
@@ -177,6 +177,17 @@ export function ReportDetailPage() {
           </pre>
         </CardBody>
       </Card>
+
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Security Report"
+        message={`Are you sure you want to permanently delete report "${report.title}"? This cannot be undone.`}
+        confirmText="Delete Report"
+        loading={deleting}
+        isDestructive={true}
+      />
     </div>
   );
 }

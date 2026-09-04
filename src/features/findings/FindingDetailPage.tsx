@@ -21,6 +21,7 @@ import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { SeverityBadge, StatusBadge } from '../../components/ui/Badge';
 import { UpdateFindingStatusModal } from './UpdateFindingStatusModal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { Alert } from '../../components/ui/Alert';
 import { formatDate } from '../../lib/formatting';
 import { formatErrorMessage } from '../../lib/errors';
@@ -33,6 +34,7 @@ export function FindingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -45,18 +47,12 @@ export function FindingDetailPage() {
       .finally(() => setLoading(false));
   }, [findingId]);
 
-  const handleDelete = async () => {
+  const handleConfirmDelete = async () => {
     if (!finding) return;
-    if (
-      !window.confirm(
-        `Are you sure you want to permanently delete finding "${finding.title}"?`
-      )
-    ) {
-      return;
-    }
     try {
       setDeleting(true);
       await api.findings.delete(finding.id);
+      setDeleteModalOpen(false);
       navigate('/findings');
     } catch (err) {
       setError(formatErrorMessage(err));
@@ -128,7 +124,7 @@ export function FindingDetailPage() {
             id="deleteFindingBtn"
             variant="danger"
             size="sm"
-            onClick={handleDelete}
+            onClick={() => setDeleteModalOpen(true)}
             loading={deleting}
             icon={<Trash2 className="w-3.5 h-3.5" />}
           >
@@ -303,6 +299,17 @@ export function FindingDetailPage() {
         isOpen={statusModalOpen}
         onClose={() => setStatusModalOpen(false)}
         onSuccess={(updated) => setFinding(updated)}
+      />
+
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Security Finding"
+        message={`Are you sure you want to permanently delete finding "${finding.title}"? This cannot be undone.`}
+        confirmText="Delete Finding"
+        loading={deleting}
+        isDestructive={true}
       />
     </div>
   );

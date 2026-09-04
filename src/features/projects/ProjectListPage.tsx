@@ -17,6 +17,7 @@ import { Button } from '../../components/ui/Button';
 import { Card, CardHeader, CardBody } from '../../components/ui/Card';
 import { TableWrapper, TableHead, TableBody, TableRow, TableCell, TableHeaderCell } from '../../components/ui/Table';
 import { CreateProjectModal } from './CreateProjectModal';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Alert } from '../../components/ui/Alert';
 import { formatDate } from '../../lib/formatting';
@@ -28,22 +29,26 @@ export function ProjectListPage() {
   const navigate = useNavigate();
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<{ id: string; name: string } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const canManage = currentUser?.role === 'ADMIN' || currentUser?.role === 'RESEARCHER';
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete project "${name}"? All associated targets, runs, and findings will be removed.`)) {
-      return;
-    }
+  const handleDelete = (id: string, name: string) => {
+    setProjectToDelete({ id, name });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!projectToDelete) return;
 
     try {
-      setDeletingId(id);
+      setDeletingId(projectToDelete.id);
       setError(null);
-      await api.projects.delete(id);
-      setSuccess(`Project "${name}" successfully deleted.`);
+      await api.projects.delete(projectToDelete.id);
+      setSuccess(`Project "${projectToDelete.name}" successfully deleted.`);
+      setProjectToDelete(null);
       await refreshProjects();
     } catch (err) {
       setError(formatErrorMessage(err));
@@ -186,6 +191,17 @@ export function ProjectListPage() {
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
         onSuccess={() => refreshProjects()}
+      />
+
+      <ConfirmModal
+        isOpen={!!projectToDelete}
+        onClose={() => setProjectToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Security Project"
+        message={`Are you sure you want to delete project "${projectToDelete?.name}"? All associated targets, runs, and findings will be removed. This cannot be undone.`}
+        confirmText="Delete Project"
+        loading={!!deletingId}
+        isDestructive={true}
       />
     </div>
   );
