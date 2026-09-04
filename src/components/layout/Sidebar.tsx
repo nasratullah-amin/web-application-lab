@@ -72,7 +72,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
   const canViewAudit = currentUser?.role === 'ADMIN' || currentUser?.role === 'RESEARCHER';
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 text-slate-300 flex flex-col h-full select-none shrink-0">
+    <aside className="w-64 bg-slate-800 border-r border-slate-800 text-slate-300 flex flex-col h-full select-none shrink-0">
       <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded bg-blue-600 flex items-center justify-center text-white shadow-xs">

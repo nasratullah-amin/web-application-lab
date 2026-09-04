@@ -48,10 +48,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 text-slate-100">
+    <div className="min-h-screen bg-slate-800 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 text-slate-100">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center mb-3">
-          <div className="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-lg border border-blue-400/30">
+          <div className="w-12 h-12 rounded-lg bg-blue-950 flex items-center justify-center text-white shadow-lg border border-blue-400/30">
             <Shield className="w-7 h-7" />
           </div>
         </div>
@@ -83,7 +83,7 @@ export function LoginPage() {
                 Email
               </label>
               <div className="relative rounded">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-600">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -93,7 +93,7 @@ export function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-900 border border-slate-400 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-colors"
                 />
               </div>
             </div>
@@ -116,7 +116,7 @@ export function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 text-sm bg-slate-900 border border-slate-400 rounded text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-colors"
                 />
               </div>
             </div>
