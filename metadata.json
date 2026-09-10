@@ -1,6 +1,6 @@
 {
-  "name": "Web Application Security Research & Testing Lab",
-  "description": "Realistic, production-style web application security research and testing laboratory backend, API, and verification engine.",
+  "name": "Web Application Security Lab",
+  "description": "Realistic production style web application security research and testing laboratory backend API and verification engine.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [""]
 }
